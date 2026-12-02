@@ -2,20 +2,10 @@
 {
   "announcements": [
     {
-      "id": 1,
-      "title": "Vayfox Launcher yayında!",
-      "category": "GÜNCELLEME",
-      "date": "2026-12-02",
-      "message": "Vayfox Launcher'ın yeni sürümü kullanıma hazır. Bizi tercih ettiğin için teşekkürler!",
-      "important": true
-    },
-    {
-      "id": 2,
-      "title": "Yeni özellikler hazırlanıyor",
-      "category": "DUYURU",
-      "date": "2026-12-02",
-      "message": "Online duyurular ve otomatik güncelleme sistemi üzerinde çalışıyoruz.",
-      "important": false
+      "title": "BEDROCK DESTEĞİ GELDİ!",
+      "description": "Güzel haber! Vayfox Launcher artık Minecraft Bedrock Edition desteğine sahip. Artık Java ve Bedrock oyuncuları Vayfox ile maceraya katılabilir!",
+      "date": "02.12.2026",
+      "type": "YENİ ÖZELLİK"
     }
   ]
 }
