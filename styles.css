@@ -299,6 +299,67 @@ button {
   font-family: inherit;
 }
 
+/* AÇIK TEMA */
+
+body.light-theme {
+  --bg: #f1f2f5;
+  --surface: #ffffff;
+  --surface2: #e8e9ee;
+  --border: #d6d7de;
+  --text: #191a20;
+  --muted: #666975;
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body.light-theme aside {
+  background: #ffffff;
+}
+
+body.light-theme .logo b {
+  color: #191a20;
+}
+
+body.light-theme .hero {
+  background: linear-gradient(110deg, #ffffff, #f5dfe2);
+  color: #191a20;
+  border-color: #e4b7bd;
+}
+
+body.light-theme .hero p {
+  color: #555762;
+}
+
+body.light-theme .outline {
+  color: #22232a;
+  border-color: #999ba5;
+}
+
+body.light-theme .panel input,
+body.light-theme .panel select {
+  background: #ffffff;
+  color: #191a20;
+  border-color: #d6d7de;
+}
+
+body.light-theme nav button.sel,
+body.light-theme nav button:hover {
+  background: #ffe8eb;
+  color: #bd1024;
+}
+
+body.light-theme .user {
+  background: #ffffff;
+}
+
+body.light-theme footer,
+body.light-theme .version {
+  color: #777985;
+}
+
+/* EKRAN UYUMLULUĞU */
+
 @media (max-width: 850px) {
   aside {
     width: 180px;
@@ -314,5 +375,32 @@ button {
 
   .foxmark {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    flex-direction: column;
+  }
+
+  aside {
+    width: 100%;
+    min-height: auto;
+  }
+
+  nav {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  main {
+    padding: 18px;
+  }
+
+  .hero {
+    padding: 25px;
+  }
+
+  .hero h2 {
+    font-size: 36px;
   }
 }
