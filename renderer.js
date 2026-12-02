@@ -18,14 +18,18 @@ function page(id) {
   });
 
   document.getElementById('heading').textContent = names[id] || 'Vayfox';
+
+  if (id === 'news') {
+    loadNews();
+  }
 }
 
-// Menü butonları
+// Menü
 document.querySelectorAll('nav button').forEach(button => {
   button.addEventListener('click', () => page(button.dataset.page));
 });
 
-// Oyuncu adını yükle
+// Oyuncu adı
 const playerInput = document.querySelector('#settings input');
 const userDisplay = document.querySelector('.user');
 
@@ -38,16 +42,17 @@ function loadPlayerName() {
 
 if (playerInput) {
   playerInput.addEventListener('input', () => {
-    const name = playerInput.value.trim();
+    const name = playerInput.value.trim() || 'Oyuncu';
 
-    localStorage.setItem('vayfox-player-name', name || 'Oyuncu');
+    localStorage.setItem('vayfox-player-name', name);
+
     if (userDisplay) {
-      userDisplay.textContent = '●  ' + (name || 'Oyuncu');
+      userDisplay.textContent = '●  ' + name;
     }
   });
 }
 
-// Tema ayarları
+// Tema
 const themeSelect = document.querySelector('#settings select');
 
 if (themeSelect) {
@@ -77,16 +82,81 @@ async function launch(edition) {
     if (result && result.success) {
       alert('Minecraft başlatma isteği gönderildi!');
     } else {
-      alert(
-        result?.message ||
-        'Minecraft açılamadı. İlgili Minecraft sürümünün kurulu olduğundan emin ol.'
-      );
+      alert(result?.message || 'Minecraft açılamadı.');
     }
   } catch (error) {
-    alert('Bir hata oluştu: ' + error.message);
+    alert('Hata: ' + error.message);
   }
 }
 
-// Başlangıç
+// Online duyurular
+async function loadNews() {
+  const panel = document.querySelector('#news .panel');
+
+  if (!panel) return;
+
+  panel.innerHTML = '<h2>Duyurular</h2><p>Duyurular internetten yükleniyor...</p>';
+
+  try {
+    const result = await window.vayfox.getNews();
+
+    if (!result.success) {
+      throw new Error(result.message || 'Duyurular alınamadı.');
+    }
+
+    panel.innerHTML = '<h2>Duyurular</h2>';
+
+    if (!result.announcements.length) {
+      panel.innerHTML += '<p>Henüz duyuru yok.</p>';
+      return;
+    }
+
+    result.announcements.forEach(item => {
+      const article = document.createElement('article');
+      article.className = 'news-card';
+
+      const category = document.createElement('label');
+      category.textContent = String(item.category || 'DUYURU');
+
+      const title = document.createElement('h3');
+      title.textContent = String(item.title || 'Başlıksız duyuru');
+
+      const date = document.createElement('small');
+      date.textContent = String(item.date || '');
+
+      const message = document.createElement('p');
+      message.textContent = String(item.message || '');
+
+      article.append(category, title, date, message);
+
+      if (item.important === true) {
+        const important = document.createElement('strong');
+        important.textContent = ' ★ ÖNEMLİ';
+        article.appendChild(important);
+      }
+
+      panel.appendChild(article);
+    });
+
+  } catch (error) {
+    panel.innerHTML = `
+      <h2>Duyurular</h2>
+      <p>Online duyurular yüklenemedi.</p>
+      <p></p>
+    `;
+
+    const message = document.createElement('p');
+    message.textContent = error.message;
+    panel.appendChild(message);
+
+    const retry = document.createElement('button');
+    retry.className = 'red';
+    retry.textContent = 'Tekrar dene';
+    retry.onclick = loadNews;
+    panel.appendChild(retry);
+  }
+}
+
+// İlk açılış
 loadPlayerName();
 page('home');
