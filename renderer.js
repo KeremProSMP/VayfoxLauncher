@@ -7,7 +7,7 @@ const names = {
   about: 'Hakkında'
 };
 
-// Sayfa değiştirme
+// SAYFA SİSTEMİ
 function page(id) {
   document.querySelectorAll('.page').forEach(element => {
     element.classList.toggle('visible', element.id === id);
@@ -19,17 +19,14 @@ function page(id) {
 
   document.getElementById('heading').textContent = names[id] || 'Vayfox';
 
-  if (id === 'news') {
-    loadNews();
-  }
+  if (id === 'news') loadNews();
 }
 
-// Menü
 document.querySelectorAll('nav button').forEach(button => {
   button.addEventListener('click', () => page(button.dataset.page));
 });
 
-// Oyuncu adı
+// OYUNCU ADI
 const playerInput = document.querySelector('#settings input');
 const userDisplay = document.querySelector('.user');
 
@@ -52,7 +49,7 @@ if (playerInput) {
   });
 }
 
-// Tema
+// TEMA
 const themeSelect = document.querySelector('#settings select');
 
 if (themeSelect) {
@@ -74,7 +71,7 @@ if (themeSelect) {
   applyTheme(localStorage.getItem('vayfox-theme') || 'dark');
 }
 
-// Minecraft başlatma
+// MINECRAFT BAŞLATMA
 async function launch(edition) {
   try {
     const result = await window.vayfox.launchMinecraft(edition);
@@ -89,13 +86,12 @@ async function launch(edition) {
   }
 }
 
-// Online duyurular
+// ONLINE DUYURULAR
 async function loadNews() {
   const panel = document.querySelector('#news .panel');
-
   if (!panel) return;
 
-  panel.innerHTML = '<h2>Duyurular</h2><p>Duyurular internetten yükleniyor...</p>';
+  panel.innerHTML = '<h2>Duyurular</h2><p>Duyurular yükleniyor...</p>';
 
   try {
     const result = await window.vayfox.getNews();
@@ -139,14 +135,10 @@ async function loadNews() {
     });
 
   } catch (error) {
-    panel.innerHTML = `
-      <h2>Duyurular</h2>
-      <p>Online duyurular yüklenemedi.</p>
-      <p></p>
-    `;
+    panel.innerHTML = '<h2>Duyurular</h2>';
 
     const message = document.createElement('p');
-    message.textContent = error.message;
+    message.textContent = 'Duyurular yüklenemedi: ' + error.message;
     panel.appendChild(message);
 
     const retry = document.createElement('button');
@@ -157,6 +149,128 @@ async function loadNews() {
   }
 }
 
-// İlk açılış
+// GÜNCELLEME EKRANI
+const settingsPanel = document.querySelector('#settings .panel');
+
+const updateSection = document.createElement('section');
+updateSection.className = 'update-section';
+updateSection.innerHTML = `
+  <hr>
+  <h2>Vayfox Güncellemeleri</h2>
+  <p>Launcher'ın en son sürümünü kontrol et.</p>
+  <p id="update-status-text">Henüz kontrol yapılmadı.</p>
+  <div id="update-progress-area"></div>
+  <button id="update-check" class="red">Güncellemeleri kontrol et</button>
+  <button id="update-download" class="red" hidden>Güncellemeyi indir</button>
+  <button id="update-install" class="red" hidden>Şimdi yeniden başlat ve kur</button>
+`;
+
+if (settingsPanel) {
+  settingsPanel.appendChild(updateSection);
+}
+
+const updateStatusText = document.getElementById('update-status-text');
+const updateProgressArea = document.getElementById('update-progress-area');
+const checkButton = document.getElementById('update-check');
+const downloadButton = document.getElementById('update-download');
+const installButton = document.getElementById('update-install');
+
+function showUpdateStatus(data) {
+  if (!data || !updateStatusText) return;
+
+  downloadButton.hidden = true;
+  installButton.hidden = true;
+
+  switch (data.status) {
+    case 'checking':
+      updateStatusText.textContent = 'Güncellemeler kontrol ediliyor...';
+      break;
+
+    case 'available':
+      updateStatusText.textContent =
+        'Yeni sürüm bulundu: ' + data.version;
+      downloadButton.hidden = false;
+      break;
+
+    case 'not-available':
+      updateStatusText.textContent =
+        'Launcher güncel! Sürüm: ' + data.version;
+      break;
+
+    case 'downloading':
+      updateStatusText.textContent =
+        'Güncelleme indiriliyor: %' + data.percent;
+
+      updateProgressArea.textContent =
+        'İndirme: %' + data.percent;
+      break;
+
+    case 'downloaded':
+      updateStatusText.textContent =
+        'Güncelleme indirildi. Kuruluma hazır!';
+      installButton.hidden = false;
+      break;
+
+    case 'error':
+      updateStatusText.textContent =
+        'Güncelleme hatası: ' + data.message;
+      break;
+  }
+}
+
+// Güncelleme olaylarını dinle
+if (window.vayfox?.onUpdateStatus) {
+  window.vayfox.onUpdateStatus(showUpdateStatus);
+}
+
+// Güncelleme kontrolü
+if (checkButton) {
+  checkButton.addEventListener('click', async () => {
+    checkButton.disabled = true;
+    updateStatusText.textContent = 'Kontrol ediliyor...';
+    updateProgressArea.textContent = '';
+
+    try {
+      const result = await window.vayfox.checkForUpdates();
+
+      if (!result.success) {
+        updateStatusText.textContent = result.message;
+      }
+    } catch (error) {
+      updateStatusText.textContent = error.message;
+    } finally {
+      checkButton.disabled = false;
+    }
+  });
+}
+
+// Güncellemeyi indir
+if (downloadButton) {
+  downloadButton.addEventListener('click', async () => {
+    downloadButton.disabled = true;
+    updateStatusText.textContent = 'İndirme başlatılıyor...';
+
+    try {
+      const result = await window.vayfox.downloadUpdate();
+
+      if (!result.success) {
+        updateStatusText.textContent = result.message;
+      }
+    } catch (error) {
+      updateStatusText.textContent = error.message;
+    } finally {
+      downloadButton.disabled = false;
+    }
+  });
+}
+
+// Güncellemeyi yükle
+if (installButton) {
+  installButton.addEventListener('click', async () => {
+    await window.vayfox.installUpdate();
+  });
+}
+
+// BAŞLANGIÇ
 loadPlayerName();
 page('home');
