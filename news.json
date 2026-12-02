@@ -1,0 +1,21 @@
+
+{
+  "announcements": [
+    {
+      "id": 1,
+      "title": "Vayfox Launcher yayında!",
+      "category": "GÜNCELLEME",
+      "date": "2026-12-02",
+      "message": "Vayfox Launcher'ın yeni sürümü kullanıma hazır. Bizi tercih ettiğin için teşekkürler!",
+      "important": true
+    },
+    {
+      "id": 2,
+      "title": "Yeni özellikler hazırlanıyor",
+      "category": "DUYURU",
+      "date": "2026-12-02",
+      "message": "Online duyurular ve otomatik güncelleme sistemi üzerinde çalışıyoruz.",
+      "important": false
+    }
+  ]
+}
