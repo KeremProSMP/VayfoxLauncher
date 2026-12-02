@@ -26,6 +26,9 @@ jobs:
       - name: Gerekli paketleri yükle
         run: npm install
 
+      - name: Vayfox logosunu ICO yap
+        run: npm run icon
+
       - name: Windows kurulum dosyasını oluştur
         run: npm run dist -- --publish never
 
