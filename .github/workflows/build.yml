@@ -3,30 +3,36 @@ name: Vayfox Launcher EXE Build
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
-      - name: Download source
+      - name: Depoyu indir
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Node.js kur
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install dependencies
+      - name: Gerekli paketleri yükle
         run: npm install
 
-      - name: Build Windows installer
-        run: npm run dist
+      - name: Windows kurulum dosyasını oluştur
+        run: npm run dist -- --publish never
 
-      - name: Upload EXE
+      - name: EXE dosyasını yükle
         uses: actions/upload-artifact@v4
         with:
           name: Vayfox-Launcher-Setup
           path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
