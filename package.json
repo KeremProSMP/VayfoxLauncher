@@ -1,14 +1,14 @@
 
 {
   "name": "vayfox-launcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Vayfox Launcher",
   "author": "Vayfox",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "icon": "node scripts/make-icon.js",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis --publish always"
   },
   "devDependencies": {
     "electron": "^39.0.0",
@@ -28,7 +28,8 @@
       {
         "provider": "github",
         "owner": "KeremProSMP",
-        "repo": "VayfoxLauncher"
+        "repo": "VayfoxLauncher",
+        "releaseType": "release"
       }
     ],
     "files": [
