@@ -1,0 +1,4 @@
+const names={home:'Hoş geldin!',servers:'Sunucular',news:'Duyurular',settings:'Ayarlar',about:'Hakkında'};
+function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('visible',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('sel',x.dataset.page===id));document.getElementById('heading').textContent=names[id]||'Vayfox';}
+document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>page(x.dataset.page));
+async function launch(edition){try{await window.vayfox.launchMinecraft(edition)}catch(e){alert('Minecraft açılamadı. İlgili Minecraft sürümünün kurulu olduğundan emin ol.')}}
