@@ -1,7 +1,9 @@
+
 {
   "name": "vayfox-launcher",
   "version": "1.0.0",
   "description": "Vayfox Launcher",
+  "author": "Vayfox",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -15,22 +17,23 @@
     "appId": "com.vayfox.launcher",
     "productName": "Vayfox Launcher",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "assets"
     },
     "files": [
       "main.js",
       "preload.js",
       "index.html",
       "styles.css",
-      "renderer.js"
+      "renderer.js",
+      "assets/**/*"
     ],
     "win": {
+      "icon": "assets/vayfox.ico",
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ]
     },
@@ -40,6 +43,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Vayfox Launcher",
+      "installerIcon": "assets/vayfox.ico",
+      "uninstallerIcon": "assets/vayfox.ico",
+      "installerHeaderIcon": "assets/vayfox.ico",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
     }
