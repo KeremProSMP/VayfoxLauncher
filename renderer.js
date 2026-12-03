@@ -102,7 +102,7 @@ async function loadNews() {
 
     panel.innerHTML = '<h2>Duyurular</h2>';
 
-    if (!result.announcements.length) {
+    if (!Array.isArray(result.announcements) || !result.announcements.length) {
       panel.innerHTML += '<p>Henüz duyuru yok.</p>';
       return;
     }
@@ -112,7 +112,7 @@ async function loadNews() {
       article.className = 'news-card';
 
       const category = document.createElement('label');
-      category.textContent = String(item.category || 'DUYURU');
+      category.textContent = String(item.category || item.type || 'DUYURU');
 
       const title = document.createElement('h3');
       title.textContent = String(item.title || 'Başlıksız duyuru');
@@ -121,13 +121,31 @@ async function loadNews() {
       date.textContent = String(item.date || '');
 
       const message = document.createElement('p');
-      message.textContent = String(item.message || '');
+      message.textContent = String(item.message || item.description || '');
 
-      article.append(category, title, date, message);
+      article.append(category, title, date);
+
+      // DUYURU RESMİ
+      const imageUrl = item.imageUrl || item.image;
+
+      if (typeof imageUrl === 'string' && imageUrl.startsWith('https://')) {
+        const image = document.createElement('img');
+        image.className = 'news-image';
+        image.src = imageUrl;
+        image.alt = String(item.imageAlt || item.title || 'Duyuru görseli');
+        image.loading = 'lazy';
+
+        image.onerror = () => image.remove();
+
+        article.appendChild(image);
+      }
+
+      article.appendChild(message);
 
       if (item.important === true) {
         const important = document.createElement('strong');
-        important.textContent = ' ★ ÖNEMLİ';
+        important.className = 'news-important';
+        important.textContent = '★ ÖNEMLİ';
         article.appendChild(important);
       }
 
@@ -151,9 +169,10 @@ async function loadNews() {
 
 // GÜNCELLEME EKRANI
 const settingsPanel = document.querySelector('#settings .panel');
-
 const updateSection = document.createElement('section');
+
 updateSection.className = 'update-section';
+
 updateSection.innerHTML = `
   <hr>
   <h2>Vayfox Güncellemeleri</h2>
@@ -187,43 +206,36 @@ function showUpdateStatus(data) {
       break;
 
     case 'available':
-      updateStatusText.textContent =
-        'Yeni sürüm bulundu: ' + data.version;
+      updateStatusText.textContent = 'Yeni sürüm bulundu: ' + data.version;
       downloadButton.hidden = false;
       break;
 
     case 'not-available':
-      updateStatusText.textContent =
-        'Launcher güncel! Sürüm: ' + data.version;
+      updateStatusText.textContent = 'Launcher güncel! Sürüm: ' + data.version;
       break;
 
     case 'downloading':
-      updateStatusText.textContent =
-        'Güncelleme indiriliyor: %' + data.percent;
-
-      updateProgressArea.textContent =
-        'İndirme: %' + data.percent;
+      updateStatusText.textContent = 'Güncelleme indiriliyor: %' + data.percent;
+      updateProgressArea.textContent = 'İndirme: %' + data.percent;
       break;
 
     case 'downloaded':
-      updateStatusText.textContent =
-        'Güncelleme indirildi. Kuruluma hazır!';
+      updateStatusText.textContent = 'Güncelleme indirildi. Kuruluma hazır!';
       installButton.hidden = false;
       break;
 
     case 'error':
-      updateStatusText.textContent =
-        'Güncelleme hatası: ' + data.message;
+      updateStatusText.textContent = 'Güncelleme hatası: ' + data.message;
       break;
   }
 }
 
-// Güncelleme olaylarını dinle
+// GÜNCELLEME OLAYLARINI DİNLE
 if (window.vayfox?.onUpdateStatus) {
   window.vayfox.onUpdateStatus(showUpdateStatus);
 }
 
-// Güncelleme kontrolü
+// GÜNCELLEME KONTROLÜ
 if (checkButton) {
   checkButton.addEventListener('click', async () => {
     checkButton.disabled = true;
@@ -244,7 +256,7 @@ if (checkButton) {
   });
 }
 
-// Güncellemeyi indir
+// GÜNCELLEMEYİ İNDİR
 if (downloadButton) {
   downloadButton.addEventListener('click', async () => {
     downloadButton.disabled = true;
@@ -264,7 +276,7 @@ if (downloadButton) {
   });
 }
 
-// Güncellemeyi yükle
+// GÜNCELLEMEYİ YÜKLE
 if (installButton) {
   installButton.addEventListener('click', async () => {
     await window.vayfox.installUpdate();
