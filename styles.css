@@ -404,3 +404,135 @@ body.light-theme .version {
     font-size: 36px;
   }
 }
+
+/* VAYFOX ONLINE DUYURU TASARIMI */
+
+.news-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 18px 0;
+  overflow: hidden;
+  transition: transform .2s, border-color .2s;
+  box-shadow: 0 8px 25px #0004;
+}
+
+.news-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--red);
+}
+
+.news-card label {
+  display: inline-block;
+  color: #ff6875;
+  background: #48151f;
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.news-card h3 {
+  color: var(--text);
+  font-size: 21px;
+  margin: 5px 0 8px;
+}
+
+.news-card small {
+  color: var(--muted);
+  display: block;
+  margin-bottom: 12px;
+}
+
+.news-card p {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.news-image {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 15px 0;
+  background: var(--surface2);
+}
+
+.news-important {
+  display: inline-block;
+  color: #ff6875;
+  background: #48151f;
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.update-section {
+  margin-top: 25px;
+}
+
+.update-section hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 25px 0;
+}
+
+.update-section button {
+  margin: 7px 5px 7px 0;
+}
+
+#update-progress-area {
+  color: var(--red);
+  margin: 12px 0;
+  font-weight: bold;
+}
+
+.update-section button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+body.light-theme .news-card {
+  background: #ffffff;
+  border-color: #dddddd;
+}
+
+body.light-theme .news-card h3 {
+  color: #191a20;
+}
+
+body.light-theme .news-card p {
+  color: #444444;
+}
+
+body.light-theme .news-card small {
+  color: #777777;
+}
+
+body.light-theme .news-card label,
+body.light-theme .news-important {
+  background: #ffe8eb;
+  color: #bd1024;
+}
+
+/* KÜÇÜK EKRAN DUYURULARI */
+
+@media (max-width: 600px) {
+  .news-card {
+    padding: 14px;
+  }
+
+  .news-card h3 {
+    font-size: 18px;
+  }
+
+  .news-image {
+    max-height: 210px;
+  }
+}
