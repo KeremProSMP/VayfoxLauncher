@@ -3,9 +3,27 @@
   "announcements": [
     {
       "title": "BEDROCK DESTEĞİ GELDİ!",
-      "description": "Güzel haber! Yayınlyan KeremProSMP Vayfox Launcher artık Minecraft Bedrock Edition desteğine sahip. Artık Java ve Bedrock oyuncuları Vayfox ile maceraya katılabilir!",
-      "date": "02.12.2026",
-      "type": "YENİ ÖZELLİK"
+      "description": "Harika haber! Vayfox Launcher artık Minecraft Bedrock Edition desteğine sahip. Artık Java ve Bedrock oyuncuları Vayfox ile maceraya katılabilir!",
+      "date": "03.12.2026",
+      "type": "YENİ ÖZELLİK",
+      "imageUrl": "https://raw.githubusercontent.com/KeremProSMP/VayfoxLauncher/main/assets/news/bedrock.jpg",
+      "important": true
+    },
+    {
+      "title": "VAYFOX 1.0.3 YAYINDA!",
+      "description": "Vayfox Launcher yenileniyor! Geliştirilmiş duyuru sistemi, resimli haberler ve daha iyi bir kullanıcı deneyimi seni bekliyor.",
+      "date": "03.12.2026",
+      "type": "GÜNCELLEME",
+      "imageUrl": "",
+      "important": true
+    },
+    {
+      "title": "VAYFOX TOPLULUĞUNA HOŞ GELDİN!",
+      "description": "Vayfox Launcher'ın yeni haberlerini, özelliklerini ve güncellemelerini artık doğrudan duyurular bölümünden takip edebilirsin.",
+      "date": "03.12.2026",
+      "type": "TOPLULUK",
+      "imageUrl": "",
+      "important": false
     }
   ]
 }
