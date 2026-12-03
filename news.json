@@ -1,6 +1,13 @@
-
 {
   "announcements": [
+    {
+      "title": "2026-2027 Admin Alımları Başlıyor.",
+      "description": "Admin olmak çok kolay sadece Githuba Gel. https://github.com/KeremProSMP/VayfoxLauncher/releases/tag/v1.0.3",
+      "date": "",
+      "type": "YENİ ÖZELLİK",
+      "imageUrl": "",
+      "important": false
+    },
     {
       "title": "Admin Alımları Başlıyor!",
       "description": "Harika haber! Vayfox Launcher artık Minecraft Bedrock Edition desteğine sahip. Artık Java ve Bedrock oyuncuları Vayfox ile maceraya katılabilir!",
