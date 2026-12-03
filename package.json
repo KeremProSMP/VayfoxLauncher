@@ -1,7 +1,7 @@
 
 {
   "name": "vayfox-launcher",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Vayfox Launcher",
   "author": "Vayfox",
   "main": "main.js",
