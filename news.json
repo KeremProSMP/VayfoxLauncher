@@ -1,12 +1,3 @@
 {
-  "announcements": [
-    {
-      "title": "DENEME",
-      "description": "DENEME",
-      "date": "03.12.2026",
-      "type": "YENİ ÖZELLİK",
-      "imageUrl": "https://raw.githubusercontent.com/KeremProSMP/VayfoxLauncher/main/assets/news/1796310257909.png",
-      "important": false
-    }
-  ]
+  "announcements": []
 }
