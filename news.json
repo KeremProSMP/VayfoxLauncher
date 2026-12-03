@@ -2,11 +2,11 @@
 {
   "announcements": [
     {
-      "title": "BEDROCK DESTEĞİ GELDİ!",
+      "title": "Admin Alımları Başlıyor!",
       "description": "Harika haber! Vayfox Launcher artık Minecraft Bedrock Edition desteğine sahip. Artık Java ve Bedrock oyuncuları Vayfox ile maceraya katılabilir!",
       "date": "03.12.2026",
       "type": "YENİ ÖZELLİK",
-      "imageUrl": "https://raw.githubusercontent.com/KeremProSMP/VayfoxLauncher/main/assets/news/bedrock.jpg",
+      "imageUrl": "",
       "important": true
     },
     {
