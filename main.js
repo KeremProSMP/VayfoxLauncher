@@ -50,10 +50,11 @@ function createWindow() {
   });
 }
 
-// Güncelleme olayları
+// GÜNCELLEME SİSTEMİ
 function setupUpdater() {
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = false;
 
   autoUpdater.on('checking-for-update', () => {
     sendUpdateStatus({ status: 'checking' });
@@ -95,10 +96,22 @@ function setupUpdater() {
   });
 }
 
-// Uygulama açılışı
+// UYGULAMA AÇILIŞI
 app.whenReady().then(() => {
-  createWindow();
   setupUpdater();
+  createWindow();
+
+  // Launcher açıldıktan sonra otomatik güncelleme kontrolü
+  setTimeout(() => {
+    if (app.isPackaged) {
+      autoUpdater.checkForUpdates().catch(error => {
+        sendUpdateStatus({
+          status: 'error',
+          message: error.message
+        });
+      });
+    }
+  }, 3000);
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -113,7 +126,7 @@ app.on('window-all-closed', () => {
   }
 });
 
-// Minecraft başlatma
+// BEDROCK / JAVA BAŞLATMA
 ipcMain.handle('launch-minecraft', async (_, edition) => {
   try {
     if (edition === 'bedrock') {
@@ -140,13 +153,13 @@ ipcMain.handle('launch-minecraft', async (_, edition) => {
   }
 });
 
-// GitHub üzerinden online duyuruları getir
+// ONLINE DUYURULAR
 ipcMain.handle('get-news', async () => {
   try {
     const response = await fetch(NEWS_URL, {
       signal: AbortSignal.timeout(10000),
       headers: {
-        'Accept': 'application/json'
+        Accept: 'application/json'
       }
     });
 
@@ -173,7 +186,7 @@ ipcMain.handle('get-news', async () => {
   }
 });
 
-// Güncellemeleri kontrol et
+// GÜNCELLEME KONTROLÜ
 ipcMain.handle('check-for-updates', async () => {
   try {
     if (!app.isPackaged) {
@@ -197,7 +210,7 @@ ipcMain.handle('check-for-updates', async () => {
   }
 });
 
-// Güncellemeyi indir
+// GÜNCELLEMEYİ İNDİR
 ipcMain.handle('download-update', async () => {
   try {
     if (!app.isPackaged) {
@@ -218,7 +231,7 @@ ipcMain.handle('download-update', async () => {
   }
 });
 
-// İndirilen güncellemeyi kur
+// GÜNCELLEMEYİ KUR
 ipcMain.handle('install-update', () => {
   if (!app.isPackaged) {
     return {
