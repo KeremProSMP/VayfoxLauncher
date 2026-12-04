@@ -1,6 +1,14 @@
 {
   "announcements": [
     {
+      "title": "Sürüm 1.0.5 Geliyor!",
+      "description": "Yeni Gelecek Olan Sürüm 1.0.5 Dahilinde Modern Ve Şık Bir Tasarım Getiriyor. Tahmini Çıkış Tarihi:6.12.2026",
+      "date": "04.12.2026",
+      "type": "GÜNCELLEME",
+      "imageUrl": "",
+      "important": true
+    },
+    {
       "title": "Vayfox Launcher Minecrafta Bağlanıyor!",
       "description": "Vayfox'un sahibi Kerem Topallı'dan duyuru geldi.Duyuruda Vayfox Launcher'in Minecraft başlatma sistemi eklenecek dedi. Daha Fazlası İçin Discord'a Katıl.",
       "date": "04.12.2026",
