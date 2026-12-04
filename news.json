@@ -1,3 +1,12 @@
 {
-  "announcements": []
+  "announcements": [
+    {
+      "title": "Vayfox Launcher Minecrafta Bağlanıyor!",
+      "description": "Vayfox'un sahibi Kerem Topallı'dan duyuru geldi.Duyuruda Vayfox Launcher'in Minecraft başlatma sistemi eklenecek dedi. Daha Fazlası İçin Discord'a Katıl.",
+      "date": "",
+      "type": "YENİ ÖZELLİK",
+      "imageUrl": "https://raw.githubusercontent.com/KeremProSMP/VayfoxLauncher/main/assets/news/1796394033858.jpg",
+      "important": true
+    }
+  ]
 }
