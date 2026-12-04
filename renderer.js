@@ -17,7 +17,8 @@ function page(id) {
     button.classList.toggle('sel', button.dataset.page === id);
   });
 
-  document.getElementById('heading').textContent = names[id] || 'Vayfox';
+  const heading = document.getElementById('heading');
+  if (heading) heading.textContent = names[id] || 'Vayfox';
 
   if (id === 'news') loadNews();
 }
@@ -27,48 +28,55 @@ document.querySelectorAll('nav button').forEach(button => {
 });
 
 // OYUNCU ADI
-const playerInput = document.querySelector('#settings input');
+const playerInput = document.querySelector('#playerName');
 const userDisplay = document.querySelector('.user');
 
 function loadPlayerName() {
-  const savedName = localStorage.getItem('vayfox-player-name') || 'Oyuncu';
+  const savedName = localStorage.getItem('vayfox-player-name') || '';
 
   if (playerInput) playerInput.value = savedName;
-  if (userDisplay) userDisplay.textContent = '●  ' + savedName;
+
+  if (userDisplay) {
+    userDisplay.textContent = '●  ' + (savedName || 'Oyuncu');
+  }
 }
 
 if (playerInput) {
   playerInput.addEventListener('input', () => {
-    const name = playerInput.value.trim() || 'Oyuncu';
+    const name = playerInput.value.trim().slice(0, 16);
 
     localStorage.setItem('vayfox-player-name', name);
 
     if (userDisplay) {
-      userDisplay.textContent = '●  ' + name;
+      userDisplay.textContent = '●  ' + (name || 'Oyuncu');
     }
   });
 }
 
-// TEMA
-const themeSelect = document.querySelector('#settings select');
+// TEMA SİSTEMİ
+const themeSelect = document.querySelector('#themeSelect');
+
+function applyTheme(theme) {
+  const selectedTheme = theme === 'light' ? 'light' : 'dark';
+
+  document.body.classList.toggle(
+    'light-theme',
+    selectedTheme === 'light'
+  );
+
+  if (themeSelect) {
+    themeSelect.value = selectedTheme;
+  }
+
+  localStorage.setItem('vayfox-theme', selectedTheme);
+}
 
 if (themeSelect) {
-  themeSelect.innerHTML = `
-    <option value="dark">Koyu tema</option>
-    <option value="light">Açık tema</option>
-  `;
-
-  function applyTheme(theme) {
-    document.body.classList.toggle('light-theme', theme === 'light');
-    themeSelect.value = theme;
-    localStorage.setItem('vayfox-theme', theme);
-  }
+  applyTheme(localStorage.getItem('vayfox-theme') || 'dark');
 
   themeSelect.addEventListener('change', () => {
     applyTheme(themeSelect.value);
   });
-
-  applyTheme(localStorage.getItem('vayfox-theme') || 'dark');
 }
 
 // MINECRAFT BAŞLATMA
@@ -87,10 +95,14 @@ async function launch(edition) {
 }
 
 // ONLINE DUYURULAR
+let newsLoading = false;
+
 async function loadNews() {
   const panel = document.querySelector('#news .panel');
-  if (!panel) return;
 
+  if (!panel || newsLoading) return;
+
+  newsLoading = true;
   panel.innerHTML = '<h2>Duyurular</h2><p>Duyurular yükleniyor...</p>';
 
   try {
@@ -100,9 +112,12 @@ async function loadNews() {
       throw new Error(result.message || 'Duyurular alınamadı.');
     }
 
-    panel.innerHTML = '<h2>Duyurular</h2>';
+    panel.innerHTML = `
+      <label>HABERLER</label>
+      <h2>Duyurular</h2>
+    `;
 
-    if (!Array.isArray(result.announcements) || !result.announcements.length) {
+    if (!Array.isArray(result.announcements) || result.announcements.length === 0) {
       panel.innerHTML += '<p>Henüz duyuru yok.</p>';
       return;
     }
@@ -125,16 +140,17 @@ async function loadNews() {
 
       article.append(category, title, date);
 
-      // DUYURU RESMİ
       const imageUrl = item.imageUrl || item.image;
 
-      if (typeof imageUrl === 'string' && imageUrl.startsWith('https://')) {
+      if (
+        typeof imageUrl === 'string' &&
+        imageUrl.startsWith('https://')
+      ) {
         const image = document.createElement('img');
         image.className = 'news-image';
         image.src = imageUrl;
         image.alt = String(item.imageAlt || item.title || 'Duyuru görseli');
         image.loading = 'lazy';
-
         image.onerror = () => image.remove();
 
         article.appendChild(image);
@@ -157,13 +173,16 @@ async function loadNews() {
 
     const message = document.createElement('p');
     message.textContent = 'Duyurular yüklenemedi: ' + error.message;
-    panel.appendChild(message);
 
     const retry = document.createElement('button');
     retry.className = 'red';
     retry.textContent = 'Tekrar dene';
     retry.onclick = loadNews;
-    panel.appendChild(retry);
+
+    panel.append(message, retry);
+
+  } finally {
+    newsLoading = false;
   }
 }
 
@@ -230,7 +249,7 @@ function showUpdateStatus(data) {
   }
 }
 
-// GÜNCELLEME OLAYLARINI DİNLE
+// GÜNCELLEME OLAYLARI
 if (window.vayfox?.onUpdateStatus) {
   window.vayfox.onUpdateStatus(showUpdateStatus);
 }
