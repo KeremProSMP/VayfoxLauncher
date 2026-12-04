@@ -1,0 +1,19 @@
+
+{
+  "servers": [
+    {
+      "id": "keremprosmp",
+      "name": "KeremProSMP",
+      "description": "Resmî KeremProSMP sunucusu",
+      "java": {
+        "host": "192.168.0.156",
+        "port": 25565
+      },
+      "bedrock": {
+        "host": "192.168.0.156",
+        "port": 19132
+      },
+      "enabled": true
+    }
+  ]
+}
