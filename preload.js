@@ -10,6 +10,10 @@ contextBridge.exposeInMainWorld('vayfox', {
   getNews: () =>
     ipcRenderer.invoke('get-news'),
 
+  // Online sunucular
+  getServers: () =>
+    ipcRenderer.invoke('get-servers'),
+
   // Güncelleme sistemi
   checkForUpdates: () =>
     ipcRenderer.invoke('check-for-updates'),
