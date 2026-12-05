@@ -1,6 +1,14 @@
 {
   "announcements": [
     {
+      "title": "s",
+      "description": "s",
+      "date": "05.12.2026",
+      "type": "YENİ ÖZELLİK",
+      "imageUrl": "https://raw.githubusercontent.com/KeremProSMP/VayfoxLauncher/main/assets/news/1796470483818.png",
+      "important": false
+    },
+    {
       "title": "Vayfox Launcher Androide Geliyor!",
       "description": "Launcherin Android sürümü github üzerinden pc versiyonunun 1.0.5 sürümü ile gelecek.Android 8 İle Uyumlu Olacak.",
       "date": "05.12.2026",
