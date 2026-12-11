@@ -1,6 +1,14 @@
 {
   "announcements": [
     {
+      "title": "Android Desteği Geldi!",
+      "description": "# 🦊 VAYFOX NEXUS ANDROID YAYINDA!\n\n**Vayfox ailesi büyümeye devam ediyor!**\n\nUzun süredir üzerinde çalıştığımız Vayfox Nexus Android uygulaması artık sizlerle! 🎉\n\nVayfox Launcher deneyimini mobil cihazlara taşıyan Vayfox Nexus ile duyurulara, sunucu bilgilerine ve oyuncu profiline Android cihazlarınızdan kolayca ulaşabilirsiniz.\n\n## 📱 Vayfox Nexus Neler Sunuyor?\n\n- **Ana Sayfa:** Uygulamanın temel özelliklerine kolayca erişin.\n- **Sunucular:** Minecraft sunucu bilgilerinizi görüntüleyin.\n- **Duyurular:** Vayfox hakkındaki en güncel haberleri ve duyuruları takip edin.\n- **Oyuncu Profili:** Oyuncu adınızı görüntüleyin ve profil fotoğrafınızı değiştirin.\n- **Tema Desteği:** Koyu ve açık tema seçenekleriyle uygulamayı kendi tercihinize göre kullanın.\n- **Minecraft Entegrasyonu:** Minecraft Bedrock Edition ile bağlantılı kullanım deneyimi.\n- **Otomatik Güncelleme Kontrolü:** Uygulama açıldığında GitHub üzerinden yeni sürüm kontrolü yapılır. Yeni bir sürüm bulunduğunda güncelleme bildirimi gösterilir.\n\n## 🚀 Neden Vayfox Nexus?\n\nAmacımız Vayfox ekosistemini yalnızca bilgisayarlarda değil, mobil cihazlarda da erişilebilir hâle getirmek.\n\nVayfox Nexus sayesinde bilgisayar başında olmasanız bile Vayfox dünyasındaki gelişmeleri takip edebilirsiniz.\n\n## 🔄 Güncellemeler\n\nVayfox Nexus'un yeni sürümleri GitHub üzerinden yayımlanacaktır. Uygulama açılışta güncellemeleri otomatik olarak kontrol eder. Yeni sürüm bulunduğunda indirme ve kurulum işlemini başlatabilirsiniz.\n\n## 📥 İndirme\n\n**Android sürümü:** 1.0.7\n\nAndroid APK dosyasına GitHub Releases sayfamızdan ulaşabilirsiniz:\n\nhttps://github.com/KeremProSMP/VayfoxLauncher/releases\n\n## 💙 Teşekkürler\n\nVayfox projelerini takip eden, deneyen ve destekleyen herkese teşekkür ederiz.\n\nBu daha başlangıç! Vayfox'u geliştirmeye, yeni özellikler eklemeye ve sizlere daha iyi bir deneyim sunmaya devam edeceğiz.\n\n**Vayfox Launcher & Vayfox Nexus – Her yerde Vayfox! 🦊**\n\n#Vayfox #VayfoxNexus #VayfoxLauncher #Android #Minecraft #Gaming",
+      "date": "11.12.2026",
+      "type": "GÜNCELLEME",
+      "imageUrl": "",
+      "important": true
+    },
+    {
       "title": "Android Sürümü Yapılmaya Başlandı!",
       "description": "Vayfox Launcher Mobile Android'in Yapımına Başlandı.",
       "date": "09.12.2026",
