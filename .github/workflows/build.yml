@@ -34,19 +34,15 @@ jobs:
       - name: Vayfox logosunu ICO yap
         run: npm run icon
 
-      - name: Windows kurulum dosyasını oluştur
-        shell: pwsh
-        run: |
-          if ("${{ startsWith(github.ref, 'refs/tags/v') }}" -eq "True") {
-            npx electron-builder --win nsis --publish always
-          } else {
-            npx electron-builder --win nsis --publish never
-          }
+      - name: Windows kurulum dosyasını oluştur ve Release'e yükle
+        run: npx electron-builder --win nsis --publish always
 
-      - name: EXE dosyasını yükle
+      - name: Oluşturulan dosyaları sakla
         uses: actions/upload-artifact@v4
         with:
           name: Vayfox-Launcher-Setup
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            dist/latest.yml
           if-no-files-found: error
           retention-days: 30
