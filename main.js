@@ -9,6 +9,7 @@ const {
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
+const vayfoxAI = require('./ai');
 
 const NEWS_URL =
   'https://raw.githubusercontent.com/KeremProSMP/VayfoxLauncher/main/news.json';
@@ -101,7 +102,6 @@ app.whenReady().then(() => {
   setupUpdater();
   createWindow();
 
-  // Launcher açıldıktan sonra otomatik güncelleme kontrolü
   setTimeout(() => {
     if (app.isPackaged) {
       autoUpdater.checkForUpdates().catch(error => {
@@ -182,6 +182,21 @@ ipcMain.handle('get-news', async () => {
       success: false,
       message: error.message,
       announcements: []
+    };
+  }
+});
+
+// ÇEVRİMDIŞI VAYFOX AI
+ipcMain.handle('ai:ask', async (_event, question) => {
+  try {
+    return vayfoxAI.askAI(question);
+  } catch (error) {
+    console.error('Vayfox AI hatası:', error);
+
+    return {
+      answer: 'Bir hata oluştu. Lütfen tekrar dene.',
+      category: 'Hata',
+      confidence: 0
     };
   }
 });
