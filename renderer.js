@@ -25,10 +25,7 @@ function page(pageName) {
   }
 
   document.querySelectorAll('nav [data-page]').forEach(button => {
-    button.classList.toggle(
-      'sel',
-      button.dataset.page === pageName
-    );
+    button.classList.toggle('sel', button.dataset.page === pageName);
   });
 
   const headings = {
@@ -36,7 +33,8 @@ function page(pageName) {
     servers: 'Sunucular',
     news: 'Duyurular',
     settings: 'Ayarlar',
-    about: 'Hakkında'
+    about: 'Hakkında',
+    ai: 'Vayfox AI'
   };
 
   const heading = $('#heading');
@@ -54,7 +52,6 @@ function setupNavigation() {
   });
 }
 
-// HTML içindeki onclick="page('news')" için:
 window.page = page;
 
 // ============================
@@ -242,7 +239,6 @@ async function launch(edition) {
   }
 }
 
-// HTML içindeki onclick="launch('java')" için:
 window.launch = launch;
 
 // ============================
@@ -288,6 +284,7 @@ async function loadNews() {
 
     announcements.forEach(item => {
       const card = document.createElement('article');
+      card.className = 'news-card';
 
       const title = document.createElement('h3');
       title.textContent = item.title || 'Duyuru';
@@ -303,6 +300,7 @@ async function loadNews() {
         image.src = item.image;
         image.alt = item.title || 'Duyuru görseli';
         image.loading = 'lazy';
+        image.className = 'news-image';
 
         card.appendChild(image);
       }
@@ -318,7 +316,8 @@ async function loadNews() {
 
   } catch (error) {
     console.error('Duyuru yükleme hatası:', error);
-    container.textContent = 'Duyurular yüklenemedi. İnternet bağlantını kontrol et.';
+    container.textContent =
+      'Duyurular yüklenemedi. İnternet bağlantını kontrol et.';
   }
 }
 
@@ -336,7 +335,7 @@ function setupUpdates() {
   if (!panel) {
     panel = document.createElement('div');
     panel.id = 'updatePanel';
-    panel.className = 'panel';
+    panel.className = 'panel update-section';
 
     const title = document.createElement('h3');
     title.textContent = 'Vayfox Güncellemeleri';
@@ -374,7 +373,11 @@ function setupUpdates() {
     status.textContent = 'Güncellemeler kontrol ediliyor...';
 
     try {
-      await api.checkForUpdates();
+      const result = await api.checkForUpdates();
+
+      if (result?.success === false) {
+        status.textContent = result.message;
+      }
     } catch (error) {
       console.error(error);
       status.textContent = 'Güncelleme kontrolü başarısız.';
@@ -385,7 +388,11 @@ function setupUpdates() {
     status.textContent = 'Güncelleme indiriliyor...';
 
     try {
-      await api.downloadUpdate();
+      const result = await api.downloadUpdate();
+
+      if (result?.success === false) {
+        status.textContent = result.message;
+      }
     } catch (error) {
       console.error(error);
       status.textContent = 'Güncelleme indirilemedi.';
@@ -399,20 +406,115 @@ function setupUpdates() {
   api.onUpdateStatus?.((data) => {
     if (!data) return;
 
-    status.textContent =
-      data.message || data.status || 'Güncelleme durumu değişti.';
+    if (data.status === 'checking') {
+      status.textContent = 'Güncellemeler kontrol ediliyor...';
+    }
 
-    if (
-      data.status === 'update-available' ||
-      data.status === 'update-available'
-    ) {
+    if (data.status === 'available') {
+      status.textContent = 'Yeni sürüm bulundu: ' + data.version;
       download.hidden = false;
     }
 
-    if (data.status === 'update-downloaded') {
+    if (data.status === 'not-available') {
+      status.textContent = 'Launcher güncel. Yeni sürüm bulunamadı.';
+      download.hidden = true;
+    }
+
+    if (data.status === 'downloading') {
+      status.textContent = 'İndiriliyor: %' + data.percent;
+    }
+
+    if (data.status === 'downloaded') {
+      status.textContent = 'Güncelleme indirildi. Yükleyebilirsin.';
       install.hidden = false;
     }
+
+    if (data.status === 'error') {
+      status.textContent = 'Güncelleme hatası: ' + data.message;
+    }
   });
+}
+
+// ============================
+// VAYFOX AI
+// ============================
+
+function setupVayfoxAI() {
+  const input = $('#aiInput');
+  const send = $('#aiSend');
+  const messages = $('#aiMessages');
+  const clear = $('#aiClear');
+
+  if (!input || !send || !messages || !api?.askAI) return;
+
+  function addMessage(text, type) {
+    const message = document.createElement('div');
+
+    message.className = 'ai-message ' + type;
+    message.textContent = text;
+
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+
+    return message;
+  }
+
+  async function sendQuestion() {
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    addMessage(question, 'user');
+    input.value = '';
+    send.disabled = true;
+
+    const loading = addMessage(
+      'Vayfox AI düşünüyor...',
+      'assistant'
+    );
+
+    try {
+      const result = await api.askAI(question);
+
+      loading.textContent =
+        result?.answer || 'Cevap alınamadı.';
+
+      loading.title =
+        'Kategori: ' + (result?.category || 'Genel') +
+        ' | Eşleşme: %' + (result?.confidence || 0);
+
+    } catch (error) {
+      console.error('Vayfox AI:', error);
+      loading.textContent = 'Bir hata oluştu. Lütfen tekrar dene.';
+    }
+
+    send.disabled = false;
+    input.focus();
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  send.addEventListener('click', sendQuestion);
+
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendQuestion();
+    }
+  });
+
+  clear?.addEventListener('click', () => {
+    messages.replaceChildren();
+
+    addMessage(
+      'Sohbet temizlendi! Yeni bir soru sorabilirsin. 🦊',
+      'assistant'
+    );
+  });
+
+  addMessage(
+    'Merhaba! Ben Vayfox AI. Sana nasıl yardımcı olabilirim? 🚀',
+    'assistant'
+  );
 }
 
 // ============================
@@ -425,6 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupAvatar();
   setupTheme();
   setupUpdates();
+  setupVayfoxAI();
   loadNews();
 
   page('home');
