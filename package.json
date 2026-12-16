@@ -40,6 +40,8 @@
       "index.html",
       "styles.css",
       "renderer.js",
+      "ai.js",
+      "ai-knowledge.json",
       "assets/**/*"
     ],
     "win": {
