@@ -1,23 +1,94 @@
+
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ff5364"/>
-      <stop offset="100%" stop-color="#c90020"/>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop offset="0" stop-color="#20232c"/>
+      <stop offset="1" stop-color="#07080c"/>
     </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4657"/>
+      <stop offset=".5" stop-color="#ed172f"/>
+      <stop offset="1" stop-color="#8e001b"/>
+    </linearGradient>
+    <linearGradient id="white" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#bfc4ce"/>
+    </linearGradient>
+    <filter id="shadow">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
   </defs>
 
-  <rect width="512" height="512" rx="110" fill="#090a0e"/>
+  <rect width="512" height="512" rx="100" fill="url(#bg)"/>
+  <circle cx="256" cy="250" r="185" fill="#ed1730" opacity=".12" filter="url(#shadow)"/>
 
-  <path d="M75 85 L205 145 L256 130 L307 145 L437 85 L405 350 L256 440 L107 350 Z"
-        fill="url(#red)"/>
+  <!-- Ears and head -->
+  <path d="M65 65 L194 119 L256 99 L318 119 L447 65 L421 282
+           L378 365 L256 455 L134 365 L91 282Z"
+        fill="#050609" stroke="#08090d" stroke-width="15"
+        stroke-linejoin="round"/>
 
-  <path d="M75 85 L205 145 L256 260 L107 350 Z" fill="#ff3448"/>
-  <path d="M437 85 L307 145 L256 260 L405 350 Z" fill="#bd1024"/>
+  <path d="M65 65 L194 119 L226 247 L105 306Z"
+        fill="url(#fur)"/>
+  <path d="M447 65 L318 119 L286 247 L407 306Z"
+        fill="url(#fur)"/>
 
-  <path d="M145 225 L220 245 L256 305 L170 285 Z" fill="#fff"/>
-  <path d="M367 225 L292 245 L256 305 L342 285 Z" fill="#fff"/>
+  <path d="M65 65 L194 119 L174 185 L95 138Z"
+        fill="#ff6874" opacity=".8"/>
+  <path d="M447 65 L318 119 L338 185 L417 138Z"
+        fill="#a90020"/>
 
-  <path d="M220 245 L256 270 L292 245 L256 330 Z" fill="#090a0e"/>
+  <!-- Face mask -->
+  <path d="M105 306 L194 228 L256 265 L318 228 L407 306
+           L354 376 L256 448 L158 376Z"
+        fill="url(#fur)" stroke="#08090d" stroke-width="9"
+        stroke-linejoin="round"/>
 
-  <path d="M190 350 L256 405 L322 350 L256 375 Z" fill="#090a0e"/>
+  <!-- Cheeks -->
+  <path d="M112 294 L195 254 L239 291 L184 351 L143 343Z"
+        fill="url(#white)"/>
+  <path d="M400 294 L317 254 L273 291 L328 351 L369 343Z"
+        fill="url(#white)"/>
+
+  <!-- Eyes -->
+  <path d="M145 190 L225 222 L247 276 L174 250Z"
+        fill="#ffffff"/>
+  <path d="M367 190 L287 222 L265 276 L338 250Z"
+        fill="#ffffff"/>
+
+  <path d="M166 215 L225 238 L239 264 L183 248Z"
+        fill="#08090d"/>
+  <path d="M346 215 L287 238 L273 264 L329 248Z"
+        fill="#08090d"/>
+
+  <path d="M185 224 L222 239 L232 250 L191 241Z"
+        fill="#ff354a"/>
+  <path d="M327 224 L290 239 L280 250 L321 241Z"
+        fill="#ff354a"/>
+
+  <!-- Muzzle -->
+  <path d="M194 286 L256 319 L318 286 L298 359
+           L256 389 L214 359Z"
+        fill="url(#white)"/>
+
+  <path d="M226 302 L256 317 L286 302 L278 331
+           L256 347 L234 331Z"
+        fill="#090a0e"/>
+
+  <path d="M256 347 L256 378" stroke="#090a0e"
+        stroke-width="9" stroke-linecap="round"/>
+
+  <!-- Chin -->
+  <path d="M158 376 L214 359 L256 389 L298 359
+           L354 376 L256 448Z"
+        fill="#090a0e"/>
+
+  <path d="M218 393 L256 415 L294 393 L256 439Z"
+        fill="#d30b29"/>
+
+  <!-- Highlights -->
+  <path d="M82 105 L166 143" stroke="#ffffff"
+        stroke-width="5" opacity=".45" stroke-linecap="round"/>
+  <path d="M430 105 L346 143" stroke="#ffffff"
+        stroke-width="5" opacity=".25" stroke-linecap="round"/>
 </svg>
