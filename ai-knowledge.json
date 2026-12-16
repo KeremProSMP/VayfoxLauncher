@@ -1,0 +1,280 @@
+
+{
+  "entries": [
+    {
+      "category": "Sohbet",
+      "question": "merhaba",
+      "answer": "Merhaba! 🦊 Ben Vayfox AI. Sana nasıl yardımcı olabilirim?"
+    },
+    {
+      "category": "Sohbet",
+      "question": "nasılsın",
+      "answer": "Gayet iyiyim! Sen nasılsın? 😊"
+    },
+    {
+      "category": "Sohbet",
+      "question": "sen kimsin",
+      "answer": "Ben Vayfox AI! Vayfox Launcher'ın çevrimdışı yardımcısıyım."
+    },
+    {
+      "category": "Sohbet",
+      "question": "ne yapabilirsin",
+      "answer": "Minecraft, bilgisayar, oyun, teknoloji, Arduino ve Vayfox hakkında sorularını yanıtlayabilirim."
+    },
+    {
+      "category": "Sohbet",
+      "question": "teşekkürler",
+      "answer": "Rica ederim! 😊"
+    },
+    {
+      "category": "Sohbet",
+      "question": "görüşürüz",
+      "answer": "Görüşürüz! İyi oyunlar! 👋"
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft nedir",
+      "answer": "Minecraft; keşif, inşa, hayatta kalma ve macera sunan blok tabanlı bir sandbox oyunudur."
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft sunucusu nasıl açılır",
+      "answer": "Paper gibi bir sunucu yazılımı indirerek Minecraft sunucusu açabilirsin. Java kurmalı, RAM ayırmalı ve sunucu ayarlarını yapmalısın."
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft plugin nedir",
+      "answer": "Plugin, Paper veya Spigot sunucularına yeni özellikler, komutlar ve yönetim araçları ekler."
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft mod nedir",
+      "answer": "Modlar Minecraft'a yeni bloklar, eşyalar, canlılar ve mekanikler ekler."
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft fps nasıl artırılır",
+      "answer": "Görüş mesafesini azalt, gereksiz programları kapat ve grafik ayarlarını düşür."
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft elmas nerede bulunur",
+      "answer": "Elmas cevheri derin yeraltında bulunur. Demir veya daha iyi bir kazmayla kazabilirsin."
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft seed nedir",
+      "answer": "Seed, Minecraft dünyasının oluşturulmasını belirleyen başlangıç değeridir."
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft whitelist nedir",
+      "answer": "Whitelist, sunucuya yalnızca izin verilen oyuncuların girmesini sağlar."
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft koordinat nasıl açılır",
+      "answer": "Java Edition'da F3 tuşuna basabilirsin. Bedrock'ta dünya ayarlarından koordinatları açabilirsin."
+    },
+    {
+      "category": "Minecraft",
+      "question": "minecraft kaynak paketi nedir",
+      "answer": "Kaynak paketleri oyundaki blokların, eşyaların, seslerin ve arayüzün görünümünü değiştirir."
+    },
+    {
+      "category": "Windows",
+      "question": "windows nedir",
+      "answer": "Windows, Microsoft tarafından geliştirilen bir işletim sistemidir."
+    },
+    {
+      "category": "Windows",
+      "question": "görev yöneticisi nasıl açılır",
+      "answer": "CTRL + SHIFT + ESC tuşlarına basarak Görev Yöneticisi'ni açabilirsin."
+    },
+    {
+      "category": "Windows",
+      "question": "ram nedir",
+      "answer": "RAM, bilgisayarın çalışan programlar için kullandığı geçici ve hızlı bellektir."
+    },
+    {
+      "category": "Windows",
+      "question": "ssd nedir",
+      "answer": "SSD, verileri flash bellek üzerinde saklayan hızlı bir depolama birimidir."
+    },
+    {
+      "category": "Windows",
+      "question": "işlemci nedir",
+      "answer": "İşlemci (CPU), bilgisayarın komutları ve hesaplamaları gerçekleştiren ana birimidir."
+    },
+    {
+      "category": "Windows",
+      "question": "ekran kartı nedir",
+      "answer": "Ekran kartı, görüntüleri oluşturur ve grafik işlemlerini gerçekleştirir."
+    },
+    {
+      "category": "Windows",
+      "question": "ekran görüntüsü nasıl alınır",
+      "answer": "Windows'ta WIN + SHIFT + S tuşlarına basarak ekranın istediğin bölümünü seçebilirsin."
+    },
+    {
+      "category": "Windows",
+      "question": "bilgisayar neden yavaşlar",
+      "answer": "Az disk alanı, fazla başlangıç uygulaması, ısınma veya yetersiz RAM bilgisayarı yavaşlatabilir."
+    },
+    {
+      "category": "Windows",
+      "question": "bios nedir",
+      "answer": "BIOS veya UEFI, bilgisayar açılırken donanımı başlatan temel sistem yazılımıdır."
+    },
+    {
+      "category": "Teknoloji",
+      "question": "yapay zeka nedir",
+      "answer": "Yapay zekâ, bilgisayarların öğrenme, tahmin, dil anlama ve problem çözme gibi görevleri gerçekleştirmesini sağlayan teknolojiler alanıdır."
+    },
+    {
+      "category": "Teknoloji",
+      "question": "internet nedir",
+      "answer": "İnternet, dünya genelindeki bilgisayarları ve ağları birbirine bağlayan küresel ağ sistemidir."
+    },
+    {
+      "category": "Teknoloji",
+      "question": "ip adresi nedir",
+      "answer": "IP adresi, ağdaki cihazların birbirleriyle iletişim kurmasını sağlayan ağ adresidir."
+    },
+    {
+      "category": "Teknoloji",
+      "question": "wifi nedir",
+      "answer": "Wi-Fi, cihazların kablosuz olarak yerel ağa bağlanmasını sağlayan teknolojidir."
+    },
+    {
+      "category": "Teknoloji",
+      "question": "bluetooth nedir",
+      "answer": "Bluetooth, yakın mesafedeki cihazlar arasında kablosuz iletişim sağlar."
+    },
+    {
+      "category": "Teknoloji",
+      "question": "html nedir",
+      "answer": "HTML, web sayfalarının yapısını oluşturmak için kullanılan işaretleme dilidir."
+    },
+    {
+      "category": "Teknoloji",
+      "question": "css nedir",
+      "answer": "CSS, web sayfalarının renklerini, yazılarını ve tasarımını düzenler."
+    },
+    {
+      "category": "Teknoloji",
+      "question": "javascript nedir",
+      "answer": "JavaScript, web sayfalarına etkileşim kazandıran bir programlama dilidir."
+    },
+    {
+      "category": "Teknoloji",
+      "question": "github nedir",
+      "answer": "GitHub, kod depolamak, projeleri paylaşmak ve ekip çalışması yapmak için kullanılan platformdur."
+    },
+    {
+      "category": "Oyunlar",
+      "question": "steam nedir",
+      "answer": "Steam, oyun satın almak, indirmek, güncellemek ve arkadaşlarla oyun oynamak için kullanılan PC platformudur."
+    },
+    {
+      "category": "Oyunlar",
+      "question": "fps nedir",
+      "answer": "FPS, saniyedeki kare sayısıdır. Genellikle daha yüksek FPS daha akıcı görüntü sağlar."
+    },
+    {
+      "category": "Oyunlar",
+      "question": "ping nedir",
+      "answer": "Ping, cihazın oyun sunucusuna gönderdiği isteğin gidip gelme süresidir. Milisaniye ile ölçülür."
+    },
+    {
+      "category": "Oyunlar",
+      "question": "unity nedir",
+      "answer": "Unity, 2D ve 3D oyunlar geliştirmek için kullanılan oyun motorudur."
+    },
+    {
+      "category": "Oyunlar",
+      "question": "unreal engine nedir",
+      "answer": "Unreal Engine, gelişmiş 3D oyunlar ve etkileşimli uygulamalar geliştirmek için kullanılan oyun motorudur."
+    },
+    {
+      "category": "Arduino",
+      "question": "arduino nedir",
+      "answer": "Arduino, elektronik ve robotik projeler geliştirmek için kullanılan açık kaynaklı bir donanım ve yazılım platformudur."
+    },
+    {
+      "category": "Arduino",
+      "question": "esp32 nedir",
+      "answer": "ESP32, Wi-Fi ve Bluetooth özellikleri bulunan bir mikrodenetleyici ailesidir."
+    },
+    {
+      "category": "Arduino",
+      "question": "hc sr04 nedir",
+      "answer": "HC-SR04, ultrasonik ses dalgalarıyla mesafe ölçen sensördür."
+    },
+    {
+      "category": "Arduino",
+      "question": "servo motor nedir",
+      "answer": "Servo motor, belirli açılara döndürülebilen motordur. Robot direksiyonlarında ve sensörlerde kullanılabilir."
+    },
+    {
+      "category": "Arduino",
+      "question": "l298n nedir",
+      "answer": "L298N, DC motorları kontrol etmek için kullanılan motor sürücü kartıdır."
+    },
+    {
+      "category": "Arduino",
+      "question": "robot nedir",
+      "answer": "Robot, belirli görevleri gerçekleştirmek için sensörler, elektronik sistemler ve mekanik parçalar kullanan makinedir."
+    },
+    {
+      "category": "Genel Bilgi",
+      "question": "dünyanın uydusu nedir",
+      "answer": "Dünya'nın doğal uydusu Ay'dır."
+    },
+    {
+      "category": "Genel Bilgi",
+      "question": "güneş sistemi nedir",
+      "answer": "Güneş sistemi; Güneş, gezegenler, uydular, asteroitler ve diğer gök cisimlerinden oluşur."
+    },
+    {
+      "category": "Genel Bilgi",
+      "question": "ışık hızı nedir",
+      "answer": "Işığın boşluktaki hızı yaklaşık saniyede 299.792 kilometredir."
+    },
+    {
+      "category": "Genel Bilgi",
+      "question": "türkiyenin başkenti neresidir",
+      "answer": "Türkiye'nin başkenti Ankara'dır."
+    },
+    {
+      "category": "Genel Bilgi",
+      "question": "fotosentez nedir",
+      "answer": "Fotosentez, bitkilerin ışık enerjisini kullanarak besin üretmesidir."
+    },
+    {
+      "category": "Vayfox",
+      "question": "vayfox launcher nedir",
+      "answer": "Vayfox Launcher, oyunlara ve KeremProSMP gibi sunuculara erişimi kolaylaştırmak için geliştirilen masaüstü uygulamasıdır."
+    },
+    {
+      "category": "Vayfox",
+      "question": "vayfox ai internetsiz çalışır mı",
+      "answer": "Evet! Bu Vayfox AI sürümü yerel JSON bilgi bankasını kullanır ve internet bağlantısı gerektirmez."
+    },
+    {
+      "category": "Vayfox",
+      "question": "vayfox ai gerçek yapay zeka mı",
+      "answer": "Bu sürüm üretken bir yapay zekâ modeli değildir. Hazır bilgi bankasında en uygun cevabı arayan çevrimdışı bir soru-cevap sistemidir."
+    },
+    {
+      "category": "Vayfox",
+      "question": "vayfox launcher hangi teknolojiyle yapıldı",
+      "answer": "Vayfox Launcher masaüstü sürümü Electron, JavaScript, HTML ve CSS teknolojileriyle geliştiriliyor."
+    },
+    {
+      "category": "Vayfox",
+      "question": "vayfox launcher nasıl güncellenir",
+      "answer": "Desteklenen otomatik güncelleme sistemi GitHub Releases üzerinden yeni sürümleri kontrol edebilir."
+    }
+  ]
+}
