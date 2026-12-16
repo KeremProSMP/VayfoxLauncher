@@ -14,6 +14,10 @@ contextBridge.exposeInMainWorld('vayfox', {
   getServers: () =>
     ipcRenderer.invoke('get-servers'),
 
+  // Vayfox AI
+  askAI: (question) =>
+    ipcRenderer.invoke('ai:ask', question),
+
   // Güncelleme sistemi
   checkForUpdates: () =>
     ipcRenderer.invoke('check-for-updates'),
@@ -27,6 +31,7 @@ contextBridge.exposeInMainWorld('vayfox', {
   // Güncelleme durumlarını dinle
   onUpdateStatus: (callback) => {
     const listener = (_, data) => callback(data);
+
     ipcRenderer.on('update-status', listener);
 
     return () => {
