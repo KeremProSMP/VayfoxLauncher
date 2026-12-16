@@ -9,27 +9,17 @@
     {
       "category": "Sohbet",
       "question": "nasılsın",
-      "answer": "Gayet iyiyim! Sen nasılsın? 😊"
+      "answer": "Gayet iyiyim, teşekkürler! Sen nasılsın? 😊"
     },
     {
       "category": "Sohbet",
       "question": "sen kimsin",
-      "answer": "Ben Vayfox AI! Vayfox Launcher'ın çevrimdışı yardımcısıyım."
+      "answer": "Ben Vayfox AI. Vayfox Launcher'ın çevrimdışı yardımcısıyım."
     },
     {
       "category": "Sohbet",
       "question": "ne yapabilirsin",
-      "answer": "Minecraft, bilgisayar, oyun, teknoloji, Arduino ve Vayfox hakkında sorularını yanıtlayabilirim."
-    },
-    {
-      "category": "Sohbet",
-      "question": "teşekkürler",
-      "answer": "Rica ederim! 😊"
-    },
-    {
-      "category": "Sohbet",
-      "question": "görüşürüz",
-      "answer": "Görüşürüz! İyi oyunlar! 👋"
+      "answer": "Minecraft, oyunlar, bilgisayar, teknoloji ve Arduino hakkında sorularını yanıtlayabilirim."
     },
     {
       "category": "Minecraft",
@@ -44,7 +34,7 @@
     {
       "category": "Minecraft",
       "question": "minecraft plugin nedir",
-      "answer": "Plugin, Paper veya Spigot sunucularına yeni özellikler, komutlar ve yönetim araçları ekler."
+      "answer": "Plugin, Paper veya Spigot sunucularına yeni özellikler ve komutlar ekler."
     },
     {
       "category": "Minecraft",
@@ -129,7 +119,7 @@
     {
       "category": "Teknoloji",
       "question": "yapay zeka nedir",
-      "answer": "Yapay zekâ, bilgisayarların öğrenme, tahmin, dil anlama ve problem çözme gibi görevleri gerçekleştirmesini sağlayan teknolojiler alanıdır."
+      "answer": "Yapay zekâ, bilgisayarların öğrenme, tahmin, dil anlama ve problem çözme gibi görevleri gerçekleştirmesini sağlayan teknoloji alanıdır."
     },
     {
       "category": "Teknoloji",
@@ -259,7 +249,7 @@
     {
       "category": "Vayfox",
       "question": "vayfox ai internetsiz çalışır mı",
-      "answer": "Evet! Bu Vayfox AI sürümü yerel JSON bilgi bankasını kullanır ve internet bağlantısı gerektirmez."
+      "answer": "Evet! Bu Vayfox AI sürümü yerel bilgi bankasını kullanır ve internet bağlantısı gerektirmez."
     },
     {
       "category": "Vayfox",
