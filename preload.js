@@ -25,8 +25,10 @@ contextBridge.exposeInMainWorld('vayfox', {
 
   onUpdateStatus: callback => {
     const listener = (_, data) => callback(data);
+
     ipcRenderer.on('update-status', listener);
 
-    return () => ipcRenderer.removeListener('update-status', listener);
+    return () =>
+      ipcRenderer.removeListener('update-status', listener);
   }
 });
