@@ -34,9 +34,7 @@ function createWindow() {
     autoHideMenuBar: true,
     backgroundColor: '#090a0e',
     title: 'Vayfox Launcher',
-
     ...(fs.existsSync(iconPath) ? { icon: iconPath } : {}),
-
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -44,60 +42,46 @@ function createWindow() {
     }
   });
 
-  mainWindow.loadFile('index.html');
+  mainWindow.loadFile(path.join(__dirname, 'index.html'));
 
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
 }
 
-// GÜNCELLEME SİSTEMİ
 function setupUpdater() {
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.allowPrerelease = false;
 
-  autoUpdater.on('checking-for-update', () => {
-    sendUpdateStatus({ status: 'checking' });
-  });
+  autoUpdater.on('checking-for-update', () =>
+    sendUpdateStatus({ status: 'checking' })
+  );
 
-  autoUpdater.on('update-available', info => {
-    sendUpdateStatus({
-      status: 'available',
-      version: info.version
-    });
-  });
+  autoUpdater.on('update-available', info =>
+    sendUpdateStatus({ status: 'available', version: info.version })
+  );
 
-  autoUpdater.on('update-not-available', info => {
-    sendUpdateStatus({
-      status: 'not-available',
-      version: info.version
-    });
-  });
+  autoUpdater.on('update-not-available', info =>
+    sendUpdateStatus({ status: 'not-available', version: info.version })
+  );
 
-  autoUpdater.on('download-progress', progress => {
+  autoUpdater.on('download-progress', progress =>
     sendUpdateStatus({
       status: 'downloading',
       percent: Math.round(progress.percent)
-    });
-  });
+    })
+  );
 
-  autoUpdater.on('update-downloaded', info => {
-    sendUpdateStatus({
-      status: 'downloaded',
-      version: info.version
-    });
-  });
+  autoUpdater.on('update-downloaded', info =>
+    sendUpdateStatus({ status: 'downloaded', version: info.version })
+  );
 
-  autoUpdater.on('error', error => {
-    sendUpdateStatus({
-      status: 'error',
-      message: error.message
-    });
-  });
+  autoUpdater.on('error', error =>
+    sendUpdateStatus({ status: 'error', message: error.message })
+  );
 }
 
-// UYGULAMA AÇILIŞI
 app.whenReady().then(() => {
   setupUpdater();
   createWindow();
@@ -105,28 +89,20 @@ app.whenReady().then(() => {
   setTimeout(() => {
     if (app.isPackaged) {
       autoUpdater.checkForUpdates().catch(error => {
-        sendUpdateStatus({
-          status: 'error',
-          message: error.message
-        });
+        sendUpdateStatus({ status: 'error', message: error.message });
       });
     }
   }, 3000);
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
+  if (process.platform !== 'darwin') app.quit();
 });
 
-// BEDROCK / JAVA BAŞLATMA
 ipcMain.handle('launch-minecraft', async (_, edition) => {
   try {
     if (edition === 'bedrock') {
@@ -141,41 +117,27 @@ ipcMain.handle('launch-minecraft', async (_, edition) => {
       };
     }
 
-    return {
-      success: false,
-      message: 'Geçersiz Minecraft sürümü.'
-    };
+    return { success: false, message: 'Geçersiz Minecraft sürümü.' };
   } catch (error) {
-    return {
-      success: false,
-      message: error.message
-    };
+    return { success: false, message: error.message };
   }
 });
 
-// ONLINE DUYURULAR
 ipcMain.handle('get-news', async () => {
   try {
     const response = await fetch(NEWS_URL, {
-      signal: AbortSignal.timeout(10000),
-      headers: {
-        Accept: 'application/json'
-      }
+      signal: AbortSignal.timeout(10000)
     });
 
-    if (!response.ok) {
-      throw new Error('Duyurular alınamadı: HTTP ' + response.status);
-    }
+    if (!response.ok) throw new Error('HTTP ' + response.status);
 
     const data = await response.json();
 
-    if (!data || !Array.isArray(data.announcements)) {
-      throw new Error('Duyuru dosyasının biçimi hatalı.');
-    }
-
     return {
       success: true,
-      announcements: data.announcements
+      announcements: Array.isArray(data.announcements)
+        ? data.announcements
+        : []
     };
   } catch (error) {
     return {
@@ -186,13 +148,20 @@ ipcMain.handle('get-news', async () => {
   }
 });
 
-// ÇEVRİMDIŞI VAYFOX AI
-ipcMain.handle('ai:ask', async (_event, question) => {
+ipcMain.handle('get-servers', async () => [
+  {
+    name: 'KeremProSMP',
+    address: '192.168.0.151',
+    port: 19300,
+    version: 'Java / Bedrock'
+  }
+]);
+
+ipcMain.handle('ai:ask', async (_, question) => {
   try {
     return vayfoxAI.askAI(question);
   } catch (error) {
-    console.error('Vayfox AI hatası:', error);
-
+    console.error('Vayfox AI:', error);
     return {
       answer: 'Bir hata oluştu. Lütfen tekrar dene.',
       category: 'Hata',
@@ -201,58 +170,35 @@ ipcMain.handle('ai:ask', async (_event, question) => {
   }
 });
 
-// GÜNCELLEME KONTROLÜ
 ipcMain.handle('check-for-updates', async () => {
   try {
     if (!app.isPackaged) {
-      return {
-        success: false,
-        message: 'Güncelleme kontrolü kurulu EXE sürümünde çalışır.'
-      };
+      return { success: false, message: 'Kurulu EXE sürümünde çalışır.' };
     }
 
     const result = await autoUpdater.checkForUpdates();
-
-    return {
-      success: true,
-      version: result?.updateInfo?.version || null
-    };
+    return { success: true, version: result?.updateInfo?.version || null };
   } catch (error) {
-    return {
-      success: false,
-      message: error.message
-    };
+    return { success: false, message: error.message };
   }
 });
 
-// GÜNCELLEMEYİ İNDİR
 ipcMain.handle('download-update', async () => {
   try {
     if (!app.isPackaged) {
-      return {
-        success: false,
-        message: 'Bu özellik kurulu EXE sürümünde çalışır.'
-      };
+      return { success: false, message: 'Kurulu EXE sürümünde çalışır.' };
     }
 
     await autoUpdater.downloadUpdate();
-
     return { success: true };
   } catch (error) {
-    return {
-      success: false,
-      message: error.message
-    };
+    return { success: false, message: error.message };
   }
 });
 
-// GÜNCELLEMEYİ KUR
 ipcMain.handle('install-update', () => {
   if (!app.isPackaged) {
-    return {
-      success: false,
-      message: 'Bu özellik kurulu EXE sürümünde çalışır.'
-    };
+    return { success: false, message: 'Kurulu EXE sürümünde çalışır.' };
   }
 
   autoUpdater.quitAndInstall();
