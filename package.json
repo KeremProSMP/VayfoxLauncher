@@ -1,8 +1,8 @@
 
 {
   "name": "vayfox-launcher",
-  "version": "1.0.9",
-  "description": "Vayfox Launcher",
+  "version": "1.1.0",
+  "description": "Vayfox Launcher - Minecraft Launcher and Vayfox AI",
   "author": {
     "name": "Vayfox",
     "email": "kerem.topalli126@gmail.com"
@@ -59,10 +59,11 @@
       ]
     },
     "linux": {
-      "maintainer": "Vayfox <support@vayfox.app>",
+      "maintainer": "Vayfox <kerem.topalli126@gmail.com>",
+      "vendor": "Vayfox",
       "desktopName": "com.vayfox.launcher",
       "synopsis": "Vayfox Launcher",
-      "description": "Vayfox Launcher with Vayfox AI",
+      "description": "Vayfox Launcher with Vayfox AI and Minecraft support",
       "category": "Game",
       "icon": "assets/vayfox.png",
       "target": [
