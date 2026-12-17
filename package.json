@@ -3,7 +3,10 @@
   "name": "vayfox-launcher",
   "version": "1.0.9",
   "description": "Vayfox Launcher",
-  "author": "Vayfox",
+  "author": {
+    "name": "Vayfox",
+    "email": "support@vayfox.app"
+  },
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -23,6 +26,7 @@
   "build": {
     "appId": "com.vayfox.launcher",
     "productName": "Vayfox Launcher",
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "assets"
@@ -55,8 +59,12 @@
       ]
     },
     "linux": {
-      "icon": "assets/vayfox.png",
+      "maintainer": "Vayfox <support@vayfox.app>",
+      "desktopName": "com.vayfox.launcher",
+      "synopsis": "Vayfox Launcher",
+      "description": "Vayfox Launcher with Vayfox AI",
       "category": "Game",
+      "icon": "assets/vayfox.png",
       "target": [
         {
           "target": "AppImage",
