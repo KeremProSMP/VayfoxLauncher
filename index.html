@@ -69,14 +69,16 @@
           <p>Minecraft Java sürümünü aç.</p>
           <button onclick="launch('java')">Oyunu aç →</button>
         </article>
+
         <article>
           <b>Bedrock Edition</b>
           <p>Minecraft Bedrock sürümünü aç.</p>
           <button onclick="launch('bedrock')">Oyunu aç →</button>
         </article>
+
         <article>
           <b>Vayfox AI</b>
-          <p>Çevrimdışı yapay zekâ yardımcısı.</p>
+          <p>Çevrimiçi yapay zekâ yardımcın.</p>
           <button onclick="page('ai')">AI'yı aç →</button>
         </article>
       </div>
@@ -106,27 +108,43 @@
     <section id="ai" class="page">
       <div class="ai-heading">
         <div class="ai-avatar">V</div>
+
         <div>
           <h2>Vayfox AI</h2>
-          <p>Çevrimdışı akıllı yardımcın · 50 hazır bilgi</p>
+          <p>Cloudflare yapay zekâ altyapısı</p>
         </div>
-        <span class="ai-online"><i></i> ÇEVRİMDIŞI AKTİF</span>
+
+        <span id="aiStatus" class="ai-online">
+          <i></i> BAĞLANTI HAZIR
+        </span>
       </div>
 
       <div class="ai-container">
         <div class="ai-welcome">
           <h3>Merhaba! Ben Vayfox AI 🦊</h3>
-          <p>Minecraft, oyunlar, bilgisayar, teknoloji ve Arduino hakkında sorularını sorabilirsin.</p>
+          <p>
+            Minecraft, oyunlar, bilgisayar, teknoloji ve Arduino
+            hakkında sorularını sorabilirsin.
+          </p>
         </div>
 
         <div id="aiMessages" class="ai-messages"></div>
 
         <div class="ai-compose">
-          <input id="aiInput" type="text" placeholder="Vayfox AI'ya bir soru sor..." autocomplete="off">
+          <input
+            id="aiInput"
+            type="text"
+            placeholder="Vayfox AI'ya bir soru sor..."
+            autocomplete="off"
+            maxlength="4000"
+          >
+
           <button id="aiSend" type="button">Gönder</button>
         </div>
 
-        <button id="aiClear" class="ai-clear" type="button">Sohbeti temizle</button>
+        <button id="aiClear" class="ai-clear" type="button">
+          Sohbeti temizle
+        </button>
       </div>
     </section>
 
@@ -134,9 +152,11 @@
       <div class="panel">
         <label>KİŞİSELLEŞTİRME</label>
         <h2>Ayarlar</h2>
+
         <label>Oyuncu adı
           <input id="playerName" placeholder="Minecraft kullanıcı adın">
         </label>
+
         <label>Görünüm
           <select id="themeSelect">
             <option value="dark">Koyu tema</option>
