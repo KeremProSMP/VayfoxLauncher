@@ -26,7 +26,7 @@ function loadKnowledge() {
     entries = Array.isArray(data.entries) ? data.entries : [];
     console.log('Vayfox AI bilgi sayısı:', entries.length);
   } catch (error) {
-    console.error('Vayfox AI bilgi bankası yüklenemedi:', error);
+    console.error('Bilgi bankası yüklenemedi:', error);
     entries = [];
   }
 }
@@ -43,11 +43,7 @@ function scoreQuestion(question, candidate) {
 
   if (!wordsA.length || !wordsB.length) return 0;
 
-  let matches = 0;
-
-  for (const word of wordsA) {
-    if (wordsB.includes(word)) matches++;
-  }
+  const matches = wordsA.filter(word => wordsB.includes(word)).length;
 
   const coverage = matches / wordsA.length;
   const precision = matches / wordsB.length;
@@ -68,7 +64,12 @@ function askAI(question) {
   let bestScore = 0;
 
   for (const entry of entries) {
-    const score = scoreQuestion(question, entry.question);
+    const score = Math.max(
+      scoreQuestion(question, entry.question),
+      ...(Array.isArray(entry.aliases)
+        ? entry.aliases.map(alias => scoreQuestion(question, alias))
+        : [0])
+    );
 
     if (score > bestScore) {
       bestScore = score;
@@ -85,9 +86,7 @@ function askAI(question) {
   }
 
   return {
-    answer:
-      'Bu sorunun cevabı henüz bilgi bankamda yok. 🦊 ' +
-      'Sorunu biraz daha kısa veya farklı şekilde yazmayı deneyebilirsin.',
+    answer: 'Bu sorunun cevabı henüz bilgi bankamda yok. 🦊 Sorunu biraz daha kısa veya farklı şekilde yazabilirsin.',
     category: 'Bilinmiyor',
     confidence: 0
   };
@@ -95,7 +94,4 @@ function askAI(question) {
 
 loadKnowledge();
 
-module.exports = {
-  askAI,
-  loadKnowledge
-};
+module.exports = { askAI, loadKnowledge };
