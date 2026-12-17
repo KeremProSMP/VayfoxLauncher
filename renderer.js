@@ -1,5 +1,6 @@
 
-const $ = (selector) => document.querySelector(selector);
+const $ = selector => document.querySelector(selector);
+const api = window.vayfox;
 
 const STORAGE = {
   name: 'vayfox-player-name',
@@ -7,437 +8,165 @@ const STORAGE = {
   avatar: 'vayfox-avatar'
 };
 
-const api = window.vayfox;
+function page(name) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('visible'));
 
-// ============================
-// SAYFA GEÇİŞLERİ
-// ============================
-
-function page(pageName) {
-  document.querySelectorAll('.page').forEach(section => {
-    section.classList.remove('visible');
-  });
-
-  const selectedPage = document.getElementById(pageName);
-
-  if (selectedPage) {
-    selectedPage.classList.add('visible');
-  }
+  const selected = document.getElementById(name);
+  if (selected) selected.classList.add('visible');
 
   document.querySelectorAll('nav [data-page]').forEach(button => {
-    button.classList.toggle('sel', button.dataset.page === pageName);
+    button.classList.toggle('sel', button.dataset.page === name);
   });
 
   const headings = {
     home: 'Hoş geldin!',
     servers: 'Sunucular',
     news: 'Duyurular',
+    ai: 'Vayfox AI',
     settings: 'Ayarlar',
-    about: 'Hakkında',
-    ai: 'Vayfox AI'
+    about: 'Hakkında'
   };
 
-  const heading = $('#heading');
-
-  if (heading) {
-    heading.textContent = headings[pageName] || 'Vayfox Launcher';
-  }
-}
-
-function setupNavigation() {
-  document.querySelectorAll('nav [data-page]').forEach(button => {
-    button.addEventListener('click', () => {
-      page(button.dataset.page);
-    });
-  });
+  $('#heading').textContent = headings[name] || 'Vayfox Launcher';
 }
 
 window.page = page;
 
-// ============================
-// OYUNCU ADI
-// ============================
+function setupNavigation() {
+  document.querySelectorAll('nav [data-page]').forEach(button => {
+    button.addEventListener('click', () => page(button.dataset.page));
+  });
+}
 
 function setupPlayerName() {
   const input = $('#playerName');
-  const headerUser = $('.user');
-  const profileName = $('#profileName');
-
-  if (!input) return;
+  const user = $('.user');
+  const profile = $('#profileName');
 
   input.value = localStorage.getItem(STORAGE.name) || '';
 
-  function updateName() {
+  function update() {
     const name = input.value.trim() || 'Oyuncu';
-
-    if (headerUser) {
-      headerUser.textContent = '●　' + name;
-    }
-
-    if (profileName) {
-      profileName.textContent = name;
-    }
+    user.textContent = '● ' + name;
+    profile.textContent = name;
   }
 
   input.addEventListener('input', () => {
     localStorage.setItem(STORAGE.name, input.value.trim());
-    updateName();
+    update();
   });
 
-  updateName();
+  update();
 }
-
-// ============================
-// AVATAR SİSTEMİ
-// ============================
 
 function setupAvatar() {
   const avatar = $('#profileAvatar');
   const input = $('#avatarInput');
   const button = $('#changeAvatar');
 
-  if (!avatar || !input || !button) return;
+  const saved = localStorage.getItem(STORAGE.avatar);
+  if (saved) avatar.src = saved;
 
-  const savedAvatar = localStorage.getItem(STORAGE.avatar);
-
-  if (savedAvatar) {
-    avatar.src = savedAvatar;
-  }
-
-  button.addEventListener('click', () => {
-    input.click();
-  });
+  button.addEventListener('click', () => input.click());
 
   input.addEventListener('change', () => {
-    const file = input.files?.[0];
-
+    const file = input.files[0];
     if (!file) return;
 
-    const allowedTypes = [
-      'image/png',
-      'image/jpeg',
-      'image/webp'
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-      alert('PNG, JPG veya WEBP formatında fotoğraf seç.');
-      input.value = '';
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      alert('PNG, JPG veya WEBP seç.');
       return;
     }
 
     if (file.size > 8 * 1024 * 1024) {
-      alert('Fotoğraf en fazla 8 MB olabilir.');
-      input.value = '';
+      alert('En fazla 8 MB fotoğraf seç.');
       return;
     }
 
     const reader = new FileReader();
 
     reader.onload = () => {
-      const image = new Image();
+      const img = new Image();
 
-      image.onload = () => {
+      img.onload = () => {
         const canvas = document.createElement('canvas');
-        const maxSize = 256;
+        const scale = Math.min(256 / img.width, 256 / img.height, 1);
 
-        const scale = Math.min(
-          maxSize / image.width,
-          maxSize / image.height,
-          1
-        );
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
 
-        canvas.width = Math.round(image.width * scale);
-        canvas.height = Math.round(image.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        const context = canvas.getContext('2d');
-
-        context.drawImage(
-          image,
-          0,
-          0,
-          canvas.width,
-          canvas.height
-        );
-
-        const compressed = canvas.toDataURL('image/jpeg', 0.82);
+        const data = canvas.toDataURL('image/jpeg', 0.82);
 
         try {
-          localStorage.setItem(STORAGE.avatar, compressed);
-          avatar.src = compressed;
-        } catch (error) {
-          alert('Fotoğraf kaydedilemedi. Daha küçük bir fotoğraf dene.');
-          console.error(error);
+          localStorage.setItem(STORAGE.avatar, data);
+          avatar.src = data;
+        } catch {
+          alert('Fotoğraf kaydedilemedi.');
         }
       };
 
-      image.onerror = () => {
-        alert('Fotoğraf açılamadı.');
-      };
-
-      image.src = reader.result;
-    };
-
-    reader.onerror = () => {
-      alert('Fotoğraf okunamadı.');
+      img.src = reader.result;
     };
 
     reader.readAsDataURL(file);
   });
 }
 
-// ============================
-// TEMA
-// ============================
-
 function setupTheme() {
   const select = $('#themeSelect');
+  const saved = localStorage.getItem(STORAGE.theme) || 'dark';
 
-  if (!select) return;
-
-  const savedTheme = localStorage.getItem(STORAGE.theme) || 'dark';
-
-  select.value = savedTheme;
-
-  document.body.classList.toggle(
-    'light-theme',
-    savedTheme === 'light'
-  );
+  select.value = saved;
+  document.body.classList.toggle('light-theme', saved === 'light');
 
   select.addEventListener('change', () => {
-    const theme = select.value;
-
-    localStorage.setItem(STORAGE.theme, theme);
-
-    document.body.classList.toggle(
-      'light-theme',
-      theme === 'light'
-    );
+    localStorage.setItem(STORAGE.theme, select.value);
+    document.body.classList.toggle('light-theme', select.value === 'light');
   });
 }
 
-// ============================
-// MINECRAFT BAŞLATMA
-// ============================
-
 async function launch(edition) {
-  if (!api?.launchMinecraft) {
-    alert('Minecraft başlatma sistemi bulunamadı.');
-    return;
-  }
-
   try {
     const result = await api.launchMinecraft(edition);
-
-    if (result?.success === false) {
-      alert(result.message || 'Minecraft başlatılamadı.');
-    } else if (typeof result === 'string') {
-      alert(result);
-    }
+    if (result?.success === false) alert(result.message);
   } catch (error) {
-    console.error(error);
-    alert('Minecraft başlatılırken bir hata oluştu.');
+    alert('Minecraft başlatılamadı: ' + error.message);
   }
 }
 
 window.launch = launch;
 
-// ============================
-// ONLINE DUYURULAR
-// ============================
-
 async function loadNews() {
-  const newsPage = $('#news');
-
-  if (!newsPage || !api?.getNews) return;
-
-  let container = $('#onlineNews');
-
-  if (!container) {
-    container = document.createElement('div');
-    container.id = 'onlineNews';
-    container.className = 'news-list';
-
-    const panel = newsPage.querySelector('.panel');
-
-    if (panel) {
-      panel.appendChild(container);
-    } else {
-      newsPage.appendChild(container);
-    }
-  }
-
-  container.textContent = 'Duyurular yükleniyor...';
+  const container = $('#onlineNews');
 
   try {
     const result = await api.getNews();
-
-    const announcements = Array.isArray(result)
-      ? result
-      : result?.announcements || result?.news || [];
+    const items = result?.announcements || [];
 
     container.replaceChildren();
 
-    if (!announcements.length) {
-      container.textContent = 'Henüz yayınlanmış duyuru yok.';
+    if (!items.length) {
+      container.textContent = 'Henüz duyuru yok.';
       return;
     }
 
-    announcements.forEach(item => {
+    items.forEach(item => {
       const card = document.createElement('article');
-      card.className = 'news-card';
-
       const title = document.createElement('h3');
-      title.textContent = item.title || 'Duyuru';
-
       const message = document.createElement('p');
+
+      title.textContent = item.title || 'Duyuru';
       message.textContent = item.message || item.content || '';
 
       card.append(title, message);
-
-      if (item.image && /^https:\/\//i.test(item.image)) {
-        const image = document.createElement('img');
-
-        image.src = item.image;
-        image.alt = item.title || 'Duyuru görseli';
-        image.loading = 'lazy';
-        image.className = 'news-image';
-
-        card.appendChild(image);
-      }
-
-      if (item.date) {
-        const date = document.createElement('small');
-        date.textContent = item.date;
-        card.appendChild(date);
-      }
-
       container.appendChild(card);
     });
-
-  } catch (error) {
-    console.error('Duyuru yükleme hatası:', error);
-    container.textContent =
-      'Duyurular yüklenemedi. İnternet bağlantını kontrol et.';
+  } catch {
+    container.textContent = 'Duyurular yüklenemedi.';
   }
 }
-
-// ============================
-// GÜNCELLEME SİSTEMİ
-// ============================
-
-function setupUpdates() {
-  const settings = $('#settings');
-
-  if (!settings || !api) return;
-
-  let panel = $('#updatePanel');
-
-  if (!panel) {
-    panel = document.createElement('div');
-    panel.id = 'updatePanel';
-    panel.className = 'panel update-section';
-
-    const title = document.createElement('h3');
-    title.textContent = 'Vayfox Güncellemeleri';
-
-    const status = document.createElement('p');
-    status.id = 'updateStatus';
-    status.textContent = 'Yeni sürümleri buradan kontrol edebilirsin.';
-
-    const check = document.createElement('button');
-    check.id = 'checkUpdates';
-    check.className = 'red';
-    check.textContent = 'Güncellemeleri kontrol et';
-
-    const download = document.createElement('button');
-    download.id = 'downloadUpdate';
-    download.textContent = 'Güncellemeyi indir';
-    download.hidden = true;
-
-    const install = document.createElement('button');
-    install.id = 'installUpdate';
-    install.className = 'red';
-    install.textContent = 'Güncellemeyi yükle';
-    install.hidden = true;
-
-    panel.append(title, status, check, download, install);
-    settings.appendChild(panel);
-  }
-
-  const status = $('#updateStatus');
-  const check = $('#checkUpdates');
-  const download = $('#downloadUpdate');
-  const install = $('#installUpdate');
-
-  check?.addEventListener('click', async () => {
-    status.textContent = 'Güncellemeler kontrol ediliyor...';
-
-    try {
-      const result = await api.checkForUpdates();
-
-      if (result?.success === false) {
-        status.textContent = result.message;
-      }
-    } catch (error) {
-      console.error(error);
-      status.textContent = 'Güncelleme kontrolü başarısız.';
-    }
-  });
-
-  download?.addEventListener('click', async () => {
-    status.textContent = 'Güncelleme indiriliyor...';
-
-    try {
-      const result = await api.downloadUpdate();
-
-      if (result?.success === false) {
-        status.textContent = result.message;
-      }
-    } catch (error) {
-      console.error(error);
-      status.textContent = 'Güncelleme indirilemedi.';
-    }
-  });
-
-  install?.addEventListener('click', () => {
-    api.installUpdate();
-  });
-
-  api.onUpdateStatus?.((data) => {
-    if (!data) return;
-
-    if (data.status === 'checking') {
-      status.textContent = 'Güncellemeler kontrol ediliyor...';
-    }
-
-    if (data.status === 'available') {
-      status.textContent = 'Yeni sürüm bulundu: ' + data.version;
-      download.hidden = false;
-    }
-
-    if (data.status === 'not-available') {
-      status.textContent = 'Launcher güncel. Yeni sürüm bulunamadı.';
-      download.hidden = true;
-    }
-
-    if (data.status === 'downloading') {
-      status.textContent = 'İndiriliyor: %' + data.percent;
-    }
-
-    if (data.status === 'downloaded') {
-      status.textContent = 'Güncelleme indirildi. Yükleyebilirsin.';
-      install.hidden = false;
-    }
-
-    if (data.status === 'error') {
-      status.textContent = 'Güncelleme hatası: ' + data.message;
-    }
-  });
-}
-
-// ============================
-// VAYFOX AI
-// ============================
 
 function setupVayfoxAI() {
   const input = $('#aiInput');
@@ -445,90 +174,107 @@ function setupVayfoxAI() {
   const messages = $('#aiMessages');
   const clear = $('#aiClear');
 
-  if (!input || !send || !messages || !api?.askAI) return;
-
   function addMessage(text, type) {
-    const message = document.createElement('div');
-
-    message.className = 'ai-message ' + type;
-    message.textContent = text;
-
-    messages.appendChild(message);
+    const el = document.createElement('div');
+    el.className = 'ai-message ' + type;
+    el.textContent = text;
+    messages.appendChild(el);
     messages.scrollTop = messages.scrollHeight;
-
-    return message;
+    return el;
   }
 
   async function sendQuestion() {
     const question = input.value.trim();
-
-    if (!question) return;
+    if (!question || send.disabled) return;
 
     addMessage(question, 'user');
     input.value = '';
     send.disabled = true;
 
-    const loading = addMessage(
-      'Vayfox AI düşünüyor...',
-      'assistant'
-    );
+    const loading = addMessage('Vayfox AI düşünüyor...', 'assistant');
 
     try {
       const result = await api.askAI(question);
-
-      loading.textContent =
-        result?.answer || 'Cevap alınamadı.';
-
-      loading.title =
-        'Kategori: ' + (result?.category || 'Genel') +
-        ' | Eşleşme: %' + (result?.confidence || 0);
-
+      loading.textContent = result?.answer || 'Cevap alınamadı.';
+      loading.title = 'Kategori: ' + (result?.category || 'Genel') +
+        ' · Eşleşme: %' + (result?.confidence || 0);
     } catch (error) {
-      console.error('Vayfox AI:', error);
-      loading.textContent = 'Bir hata oluştu. Lütfen tekrar dene.';
+      loading.textContent = 'AI hatası: ' + error.message;
     }
 
     send.disabled = false;
     input.focus();
-    messages.scrollTop = messages.scrollHeight;
   }
 
   send.addEventListener('click', sendQuestion);
 
   input.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === 'Enter') {
       event.preventDefault();
       sendQuestion();
     }
   });
 
-  clear?.addEventListener('click', () => {
+  clear.addEventListener('click', () => {
     messages.replaceChildren();
-
-    addMessage(
-      'Sohbet temizlendi! Yeni bir soru sorabilirsin. 🦊',
-      'assistant'
-    );
+    addMessage('Sohbet temizlendi! 🦊', 'assistant');
   });
 
-  addMessage(
-    'Merhaba! Ben Vayfox AI. Sana nasıl yardımcı olabilirim? 🚀',
-    'assistant'
-  );
+  addMessage('Merhaba! Ben Vayfox AI. Sana nasıl yardımcı olabilirim? 🚀', 'assistant');
 }
 
-// ============================
-// UYGULAMAYI BAŞLAT
-// ============================
+function setupUpdates() {
+  const settings = $('#settings');
+
+  const panel = document.createElement('div');
+  panel.className = 'panel update-section';
+  panel.innerHTML = `
+    <h3>Vayfox Güncellemeleri</h3>
+    <p id="updateStatus">Güncellemeler kontrol edilebilir.</p>
+    <button id="checkUpdates" class="red">Güncellemeleri kontrol et</button>
+    <button id="downloadUpdate" hidden>Güncellemeyi indir</button>
+    <button id="installUpdate" class="red" hidden>Güncellemeyi yükle</button>
+  `;
+  settings.appendChild(panel);
+
+  const status = $('#updateStatus');
+  const download = $('#downloadUpdate');
+  const install = $('#installUpdate');
+
+  $('#checkUpdates').addEventListener('click', async () => {
+    status.textContent = 'Kontrol ediliyor...';
+    const result = await api.checkForUpdates();
+    if (result?.success === false) status.textContent = result.message;
+  });
+
+  download.addEventListener('click', () => api.downloadUpdate());
+  install.addEventListener('click', () => api.installUpdate());
+
+  api.onUpdateStatus(data => {
+    if (!data) return;
+
+    const labels = {
+      checking: 'Güncellemeler kontrol ediliyor...',
+      available: 'Yeni sürüm bulundu: ' + data.version,
+      'not-available': 'Launcher güncel.',
+      downloading: 'İndiriliyor: %' + data.percent,
+      downloaded: 'İndirme tamamlandı.',
+      error: 'Güncelleme hatası: ' + data.message
+    };
+
+    status.textContent = labels[data.status] || data.status;
+    download.hidden = data.status !== 'available';
+    install.hidden = data.status !== 'downloaded';
+  });
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   setupNavigation();
   setupPlayerName();
   setupAvatar();
   setupTheme();
-  setupUpdates();
   setupVayfoxAI();
+  setupUpdates();
   loadNews();
-
   page('home');
 });
