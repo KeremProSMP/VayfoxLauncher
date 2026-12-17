@@ -1,16 +1,14 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090a0e">
   <title>Vayfox Launcher</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-
   <aside>
     <div class="logo">
       <i>V</i>
@@ -21,158 +19,139 @@
       <button class="sel" data-page="home">⌂　Ana Sayfa</button>
       <button data-page="servers">▦　Sunucular</button>
       <button data-page="news">▤　Duyurular</button>
+      <button data-page="ai">✦　Vayfox AI</button>
       <button data-page="settings">⚙　Ayarlar</button>
       <button data-page="about">ⓘ　Hakkında</button>
     </nav>
 
-    <small class="version">VAYFOX LAUNCHER · 1.0.6</small>
+    <small class="version">VAYFOX LAUNCHER · 1.0.7</small>
   </aside>
 
   <main>
-
     <header>
       <div>
         <small>MINECRAFT LAUNCHER</small>
         <h1 id="heading">Hoş geldin!</h1>
       </div>
-      <span class="user">●　Oyuncu</span>
+      <span class="user">● Oyuncu</span>
     </header>
 
-    <!-- ANA SAYFA -->
     <section id="home" class="page visible">
-
       <div class="hero">
         <div>
           <label>JAVA + BEDROCK</label>
           <h2>Macera<br>başlıyor.</h2>
           <p>Minecraft dünyana Vayfox ile katıl.</p>
-
-          <button class="red" onclick="launch('java')">
-            JAVA EDITION'I AÇ
-          </button>
-
-          <button class="outline" onclick="launch('bedrock')">
-            BEDROCK EDITION'I AÇ
-          </button>
+          <button class="red" onclick="launch('java')">JAVA EDITION'I AÇ</button>
+          <button class="outline" onclick="launch('bedrock')">BEDROCK EDITION'I AÇ</button>
         </div>
-
         <div class="foxmark">V</div>
       </div>
 
-      <!-- OYUNCU PROFİLİ -->
       <div class="panel profile-card">
         <label>OYUNCU PROFİLİ</label>
-
         <div class="profile-info">
-          <img
-            id="profileAvatar"
-            src="https://mc-heads.net/avatar/Steve/100"
-            alt="Oyuncu avatarı"
-          >
-
+          <img id="profileAvatar" src="https://mc-heads.net/avatar/Steve/100" alt="Avatar">
           <div>
             <h2 id="profileName">Oyuncu</h2>
             <p>Vayfox oyuncusu</p>
             <span id="profileLevel">Seviye 1</span>
           </div>
         </div>
-
-        <input
-          type="file"
-          id="avatarInput"
-          accept="image/png,image/jpeg,image/webp"
-          hidden
-        >
-
-        <button class="red" id="changeAvatar">
-          Profil fotoğrafını değiştir
-        </button>
+        <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp" hidden>
+        <button class="red" id="changeAvatar">Profil fotoğrafını değiştir</button>
       </div>
 
       <h3>Hızlı erişim</h3>
-
       <div class="cards">
-
         <article>
           <b>Java Edition</b>
-          <p>Bilgisayarındaki Minecraft Java sürümünü aç.</p>
+          <p>Minecraft Java sürümünü aç.</p>
           <button onclick="launch('java')">Oyunu aç →</button>
         </article>
-
         <article>
           <b>Bedrock Edition</b>
-          <p>Minecraft Bedrock sürümünü başlatmayı dene.</p>
+          <p>Minecraft Bedrock sürümünü aç.</p>
           <button onclick="launch('bedrock')">Oyunu aç →</button>
         </article>
-
         <article>
-          <b>Güncellemeler</b>
-          <p>Vayfox Launcher hakkındaki son duyuruları gör.</p>
-          <button onclick="page('news')">Duyurular →</button>
+          <b>Vayfox AI</b>
+          <p>Çevrimdışı yapay zekâ yardımcısı.</p>
+          <button onclick="page('ai')">AI'yı aç →</button>
         </article>
-
       </div>
     </section>
 
-    <!-- SUNUCULAR -->
     <section id="servers" class="page">
       <div class="panel">
         <label>ÇOK OYUNCULU</label>
         <h2>Sunucular</h2>
-        <p>Favori Minecraft sunucularına buradan ulaşabilirsin.</p>
-
         <article>
           <b>KeremProSMP</b>
           <p>Java / Bedrock · Resmî sunucu</p>
+          <p>192.168.0.151:19300</p>
         </article>
       </div>
     </section>
 
-    <!-- DUYURULAR -->
     <section id="news" class="page">
       <div class="panel">
         <label>HABERLER</label>
         <h2>Duyurular</h2>
-        <p>Vayfox Launcher'ın en son haberleri burada.</p>
-
-        <article>
-          <label>BAŞLANGIÇ</label>
-          <h3>Vayfox Launcher'a hoş geldin!</h3>
-          <p>Launcher'ın duyuru sisteminden en yeni gelişmeleri takip edebilirsin.</p>
-        </article>
+        <p>Vayfox Launcher'ın en yeni haberleri.</p>
+        <div id="onlineNews">Duyurular yükleniyor...</div>
       </div>
     </section>
 
-    <!-- AYARLAR -->
+    <section id="ai" class="page">
+      <div class="ai-heading">
+        <div class="ai-avatar">V</div>
+        <div>
+          <h2>Vayfox AI</h2>
+          <p>Çevrimdışı akıllı yardımcın · 50 hazır bilgi</p>
+        </div>
+        <span class="ai-online"><i></i> ÇEVRİMDIŞI AKTİF</span>
+      </div>
+
+      <div class="ai-container">
+        <div class="ai-welcome">
+          <h3>Merhaba! Ben Vayfox AI 🦊</h3>
+          <p>Minecraft, oyunlar, bilgisayar, teknoloji ve Arduino hakkında sorularını sorabilirsin.</p>
+        </div>
+
+        <div id="aiMessages" class="ai-messages"></div>
+
+        <div class="ai-compose">
+          <input id="aiInput" type="text" placeholder="Vayfox AI'ya bir soru sor..." autocomplete="off">
+          <button id="aiSend" type="button">Gönder</button>
+        </div>
+
+        <button id="aiClear" class="ai-clear" type="button">Sohbeti temizle</button>
+      </div>
+    </section>
+
     <section id="settings" class="page">
       <div class="panel">
         <label>KİŞİSELLEŞTİRME</label>
         <h2>Ayarlar</h2>
-
-        <label>
-          Oyuncu adı
+        <label>Oyuncu adı
           <input id="playerName" placeholder="Minecraft kullanıcı adın">
         </label>
-
-        <label>
-          Görünüm
+        <label>Görünüm
           <select id="themeSelect">
             <option value="dark">Koyu tema</option>
             <option value="light">Açık tema</option>
           </select>
         </label>
-
-        <p>Tercihlerini buradan düzenleyebilirsin.</p>
       </div>
     </section>
 
-    <!-- HAKKINDA -->
     <section id="about" class="page">
       <div class="panel">
         <label>PROJE HAKKINDA</label>
         <h2>Vayfox Launcher</h2>
         <p>Minecraft Java ve Bedrock sürümlerine erişim için hazırlanmış modern launcher.</p>
-        <p><b>Sürüm:</b> 1.0.6</p>
+        <p><b>Sürüm:</b> 1.0.7</p>
         <p><b>Platform:</b> Windows x64</p>
         <p><b>Geliştirici:</b> Vayfox Studios</p>
       </div>
@@ -180,12 +159,10 @@
 
     <footer>
       VAYFOX LAUNCHER
-      <span>Resmî Minecraft lisansını gerektirir.</span>
+      <span>Resmî Minecraft lisansı gerektirir.</span>
     </footer>
-
   </main>
 
   <script src="renderer.js"></script>
-
 </body>
 </html>
