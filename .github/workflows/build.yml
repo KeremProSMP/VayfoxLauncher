@@ -13,7 +13,8 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  build-windows:
+    name: Windows Build
     runs-on: windows-latest
 
     env:
@@ -34,15 +35,53 @@ jobs:
       - name: Vayfox logosunu ICO yap
         run: npm run icon
 
-      - name: Windows kurulum dosyasını oluştur ve Release'e yükle
+      - name: Windows kurulum dosyasını oluştur
         run: npx electron-builder --win nsis --publish always
 
-      - name: Oluşturulan dosyaları sakla
+      - name: Windows dosyalarını sakla
         uses: actions/upload-artifact@v4
         with:
-          name: Vayfox-Launcher-Setup
+          name: Vayfox-Windows
           path: |
             dist/*.exe
             dist/latest.yml
+          if-no-files-found: error
+          retention-days: 30
+
+  build-linux:
+    name: Linux and Pardus Build
+    runs-on: ubuntu-22.04
+    needs: build-windows
+
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Paketleri yükle
+        run: npm install
+
+      - name: Linux logosunu oluştur
+        run: |
+          node -e "require('sharp')('assets/vayfox.svg').resize(512,512).png().toFile('assets/vayfox.png')"
+
+      - name: Linux ve Pardus paketlerini oluştur
+        run: npx electron-builder --linux AppImage deb --publish always
+
+      - name: Linux dosyalarını sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vayfox-Linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/latest-linux.yml
           if-no-files-found: error
           retention-days: 30
