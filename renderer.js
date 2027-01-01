@@ -17,7 +17,7 @@ function page(name){
   const selected=document.getElementById(name);
   if(selected)selected.classList.add('visible');
   document.querySelectorAll('nav [data-page]').forEach(button=>button.classList.toggle('active',button.dataset.page===name));
-  const headings={home:'Ana Sayfa',servers:'Sunucular',news:'Duyurular',ai:'Vayfox AI',settings:'Ayarlar',about:'Hakkında'};
+  const headings={home:'Ana Sayfa',servers:'Sunucular',mods:'Mod Merkezi',news:'Duyurular',ai:'Vayfox AI',settings:'Ayarlar',about:'Hakkında'};
   $('#heading').textContent=headings[name]||'Vayfox Launcher';
 }
 window.page=page;

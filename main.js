@@ -3,12 +3,14 @@ const {
   app,
   BrowserWindow,
   ipcMain,
-  shell
+  shell,
+  dialog
 } = require('electron');
 
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
+const { registerModCenter } = require('./mod-center-main');
 
 const NEWS_URL =
   'https://raw.githubusercontent.com/KeremProSMP/VayfoxLauncher/main/news.json';
@@ -18,6 +20,18 @@ const VAYFOX_AI_URL =
 
 let mainWindow;
 
+registerModCenter({ ipcMain, dialog, getWindow: () => mainWindow });
+
+ipcMain.handle('open-external', async (_, url) => {
+  try {
+    const parsed = new URL(String(url));
+    if (parsed.protocol !== 'https:') throw new Error('Yalnızca güvenli HTTPS bağlantıları açılabilir.');
+    await shell.openExternal(parsed.toString());
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: error.message };
+  }
+});
 function sendUpdateStatus(data) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('update-status', data);
