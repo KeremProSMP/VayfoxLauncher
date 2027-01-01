@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-    tags:
-      - "v*"
   workflow_dispatch:
 
 permissions:
@@ -32,6 +30,16 @@ jobs:
 
       - name: Vayfox logosunu ICO yap
         run: npm run icon
+
+      - name: Sürüm etiketini oluştur
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          $tag = "v$version"
+          if (-not (git tag --list $tag)) {
+            git tag $tag
+            git push origin $tag
+          }
 
       - name: Windows kurulum dosyasını oluştur ve GitHub Release'e yükle
         run: npx electron-builder --win nsis --publish always
