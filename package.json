@@ -1,7 +1,6 @@
-
 {
   "name": "vayfox-launcher",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Vayfox Launcher - Minecraft Launcher and Vayfox AI",
   "author": {
     "name": "Vayfox",
@@ -26,7 +25,7 @@
   "build": {
     "appId": "com.vayfox.launcher",
     "productName": "Vayfox Launcher",
-    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "artifactName": "Vayfox-Launcher-${version}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "assets"
