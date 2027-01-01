@@ -155,9 +155,9 @@ function registerAppServices({ ipcMain }) {
       args = ['--installClient', gameDir];
     } else {
       const xml = await fetchText('https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml');
-      const match = gameVersion.match(/^(\\d+)\\.(\\d+)/);
+      const match = gameVersion.match(/^(\\d+)\\.(\\d+)\\.(\\d+)$/);
       if (!match) throw new Error('Minecraft sürümü NeoForge ile eşleştirilemedi.');
-      const prefix = match[1] + '.' + match[2] + '.';
+      const prefix = match[2] + '.' + match[3] + '.';
       const versions = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(m => m[1]).filter(v => v.startsWith(prefix));
       const version = versions[versions.length - 1];
       if (!version) throw new Error('Bu Minecraft sürümü için NeoForge bulunamadı.');
