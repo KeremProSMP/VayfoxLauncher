@@ -74,7 +74,21 @@
       else if (!result?.canceled) notify(result?.message || 'Klasör seçilemedi.');
     });
     $('installedCategory').addEventListener('change', () => { window.__vayfoxLastLocalCategory = $('installedCategory').value; loadInstalled(); });
-    $('chooseModpack').addEventListener('click', async () => {\n      try {\n        if (!selectedFolder) { notify('Önce Minecraft oyun klasörünü seç.'); return; }\n        const chosen = await window.vayfox.chooseModpack();\n        if (chosen?.canceled || !chosen?.success) return;\n        $('modpackStatus').textContent = 'Mod paketi kuruluyor…';\n        $('chooseModpack').disabled = true;\n        const result = await window.vayfox.installModpack({ file: chosen.file, targetDir: selectedFolder });\n        if (!result?.success) throw new Error(result?.message || 'Kurulum başarısız.');\n        $('modpackStatus').textContent = result.profile.name + ' kuruldu · ' + result.installedFiles + ' dosya';\n        notify('Mod paketi başarıyla kuruldu.');\n      } catch (error) { $('modpackStatus').textContent = error.message; notify('Mod paketi kurulamadı: ' + error.message); }\n      finally { $('chooseModpack').disabled = false; }\n    });\n    $('searchMods').addEventListener('click', search);
+    $('chooseModpack').addEventListener('click', async () => {
+      try {
+        if (!selectedFolder) { notify('Önce Minecraft oyun klasörünü seç.'); return; }
+        const chosen = await window.vayfox.chooseModpack();
+        if (chosen?.canceled || !chosen?.success) return;
+        $('modpackStatus').textContent = 'Mod paketi kuruluyor…';
+        $('chooseModpack').disabled = true;
+        const result = await window.vayfox.installModpack({ file: chosen.file, targetDir: selectedFolder });
+        if (!result?.success) throw new Error(result?.message || 'Kurulum başarısız.');
+        $('modpackStatus').textContent = result.profile.name + ' kuruldu · ' + result.installedFiles + ' dosya';
+        notify('Mod paketi başarıyla kuruldu.');
+      } catch (error) { $('modpackStatus').textContent = error.message; notify('Mod paketi kurulamadı: ' + error.message); }
+      finally { $('chooseModpack').disabled = false; }
+    });
+    $('searchMods').addEventListener('click', search);
     $('modQuery').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
     $('modProvider').addEventListener('change', () => { if (provider() === 'curseforge' && !key()) notify('CurseForge araması için API anahtarı gir.'); });
 
