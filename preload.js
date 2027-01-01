@@ -35,6 +35,23 @@ contextBridge.exposeInMainWorld('vayfox', {
 
   openExternal: url => ipcRenderer.invoke('open-external', url),
 
+  listProfiles: () => ipcRenderer.invoke('profiles:list'),
+  saveProfile: data => ipcRenderer.invoke('profiles:save', data),
+  activateProfile: id => ipcRenderer.invoke('profiles:activate', id),
+  deleteProfile: id => ipcRenderer.invoke('profiles:delete', id),
+  chooseProfileFolder: () => ipcRenderer.invoke('profiles:choose-folder'),
+  listServers: () => ipcRenderer.invoke('servers:list'),
+  saveServer: data => ipcRenderer.invoke('servers:save', data),
+  deleteServer: id => ipcRenderer.invoke('servers:delete', id),
+  pingServer: data => ipcRenderer.invoke('servers:ping', data),
+  getPerformanceStats: () => ipcRenderer.invoke('performance:stats'),
+  saveAppearance: data => ipcRenderer.invoke('appearance:save', data),
+  loadAppearance: () => ipcRenderer.invoke('appearance:load'),
+  installLoader: data => ipcRenderer.invoke('loader:install', data),
+  chooseModpack: () => ipcRenderer.invoke('modpack:choose'),
+  installModpack: data => ipcRenderer.invoke('modpack:install', data),
+  openFolder: folder => ipcRenderer.invoke('open-folder', folder),
+
   onUpdateStatus: callback => {
     const listener = (_, data) => callback(data);
 
