@@ -23,6 +23,14 @@ contextBridge.exposeInMainWorld('vayfox', {
   installUpdate: () =>
     ipcRenderer.invoke('install-update'),
 
+  chooseModFolder: () => ipcRenderer.invoke('mods:choose-folder'),
+
+  searchMods: filters => ipcRenderer.invoke('mods:search', filters),
+
+  installMod: details => ipcRenderer.invoke('mods:install', details),
+
+  openExternal: url => ipcRenderer.invoke('open-external', url),
+
   onUpdateStatus: callback => {
     const listener = (_, data) => callback(data);
 
