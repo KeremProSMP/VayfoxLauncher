@@ -187,11 +187,15 @@ function registerAppServices({ ipcMain }) {
     const extractDir = path.join(app.getPath('temp'), 'vayfox-mrpack-' + Date.now());
     await fs.mkdir(extractDir, { recursive: true });
     try {
+      let unpackedBytes = 0, archiveEntries = 0;
       await new Promise((resolve, reject) => {
         yauzl.open(source, { lazyEntries: true }, (error, zip) => {
           if (error || !zip) return reject(error || new Error('Mod paketi açılamadı.'));
           zip.readEntry();
           zip.on('entry', entry => {
+            archiveEntries++;
+            unpackedBytes += Number(entry.uncompressedSize || 0);
+            if (archiveEntries > 20000 || unpackedBytes > 2 * 1024 * 1024 * 1024 || Number(entry.uncompressedSize || 0) > 500 * 1024 * 1024) { zip.close(); reject(new Error('Mod paketi arşiv boyutu veya dosya sayısı sınırını aşıyor.')); return; }
             if (/\/$/.test(entry.fileName)) { zip.readEntry(); return; }
             let dest;
             try { dest = safeJoin(extractDir, entry.fileName); } catch (e) { zip.close(); reject(e); return; }
