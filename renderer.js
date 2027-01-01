@@ -264,7 +264,8 @@ async function setupServers(){
       const ping=document.createElement('button');ping.className='secondary-btn';ping.textContent='DURUMU KONTROL ET';
       ping.addEventListener('click',async()=>{ping.disabled=true;const r=await api.pingServer(server);status.textContent=r.online?'Çevrimiçi · '+r.latency+' ms':'Çevrimdışı / yanıt yok';status.classList.toggle('online',r.online);ping.disabled=false;});
       const join=document.createElement('button');join.className='primary-btn';join.textContent='BAĞLAN';
-      join.addEventListener('click',()=>{if(server.edition.includes('Bedrock'))api.launchMinecraft('bedrock');else notify('Java sunucusu: '+server.host+':'+server.port+' · Java Edition başlatma entegrasyonu ayrıca gerekiyor.');});
+      join.textContent=server.edition.includes('Bedrock')?'BEDROCK İLE AÇ':'ADRESİ KOPYALA';
+      join.addEventListener('click',async()=>{if(server.edition.includes('Bedrock')){await api.launchMinecraft('bedrock');}else{try{await navigator.clipboard.writeText(server.host+':'+server.port);notify('Java sunucu adresi kopyalandı. Minecraft Çok Oyunculu bölümüne yapıştır.');}catch{notify(server.host+':'+server.port);}}});
       const del=document.createElement('button');del.className='danger-btn';del.textContent='SİL';del.addEventListener('click',async()=>{if(confirm(server.name+' sunucusu listeden silinsin mi?')){await api.deleteServer(server.id);refresh();}});
       actions.append(ping,join,del);row.append(info,actions);list.append(row);
     });
