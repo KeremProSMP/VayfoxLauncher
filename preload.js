@@ -29,6 +29,10 @@ contextBridge.exposeInMainWorld('vayfox', {
 
   installMod: details => ipcRenderer.invoke('mods:install', details),
 
+  listLocalMods: details => ipcRenderer.invoke('mods:list-local', details),
+
+  manageLocalMod: details => ipcRenderer.invoke('mods:manage-local', details),
+
   openExternal: url => ipcRenderer.invoke('open-external', url),
 
   onUpdateStatus: callback => {
