@@ -84,7 +84,9 @@
         const result = await window.vayfox.installModpack({ file: chosen.file, targetDir: selectedFolder, curseforgeKey: key() });
         if (!result?.success) throw new Error(result?.message || 'Kurulum başarısız.');
         $('modpackStatus').textContent = result.profile.name + ' kuruldu · ' + result.installedFiles + ' dosya';
-        notify('Mod paketi başarıyla kuruldu.');
+        const loaderName = ({fabric:'Fabric',forge:'Forge',quilt:'Quilt',neoforge:'NeoForge',Vanilla:'Vanilla'})[String(result.profile.loader).toLowerCase()] || 'Vanilla';
+        try { await window.vayfox.saveProfile({ name: result.profile.name, gameVersion: result.profile.gameVersion || $('modVersion').value, loader: loaderName, gameDir: selectedFolder, ramMb: 4096 }); } catch (profileError) { notify('Paket kuruldu ancak profil kaydedilemedi: ' + profileError.message); }
+        notify('Mod paketi kuruldu ve oyun profili oluşturuldu.');
       } catch (error) { $('modpackStatus').textContent = error.message; notify('Mod paketi kurulamadı: ' + error.message); }
       finally { $('chooseModpack').disabled = false; }
     });
