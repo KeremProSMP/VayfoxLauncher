@@ -81,7 +81,7 @@
         if (chosen?.canceled || !chosen?.success) return;
         $('modpackStatus').textContent = 'Mod paketi kuruluyor…';
         $('chooseModpack').disabled = true;
-        const result = await window.vayfox.installModpack({ file: chosen.file, targetDir: selectedFolder });
+        const result = await window.vayfox.installModpack({ file: chosen.file, targetDir: selectedFolder, curseforgeKey: key() });
         if (!result?.success) throw new Error(result?.message || 'Kurulum başarısız.');
         $('modpackStatus').textContent = result.profile.name + ' kuruldu · ' + result.installedFiles + ' dosya';
         notify('Mod paketi başarıyla kuruldu.');
