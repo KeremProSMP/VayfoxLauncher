@@ -172,60 +172,87 @@ function registerAppServices({ ipcMain }) {
   });
 
   ipcMain.handle('modpack:choose', async () => {
-    const result = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'Modrinth Modpack', extensions: ['mrpack'] }] });
+    const result = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'Minecraft Modpack', extensions: ['mrpack','zip'] }] });
     return result.canceled ? { canceled: true } : { success: true, file: result.filePaths[0] };
   });
 
   ipcMain.handle('modpack:install', async (_, raw = {}) => {
     const source = clean(raw.file, 1000);
     const target = clean(raw.targetDir, 1000);
-    if (!source || !target || path.extname(source).toLowerCase() !== '.mrpack') throw new Error('Bir .mrpack dosyası ve kurulum klasörü seçmelisin.');
+    const apiKey = clean(raw.curseforgeKey, 300);
+    const ext = path.extname(source).toLowerCase();
+    if (!source || !target || !['.mrpack','.zip'].includes(ext)) throw new Error('Bir .mrpack veya CurseForge .zip dosyası ve kurulum klasörü seçmelisin.');
+    if (ext === '.zip' && !apiKey) throw new Error('CurseForge mod paketi için API anahtarı gerekli.');
     const yauzl = require('yauzl');
     const extractDir = path.join(app.getPath('temp'), 'vayfox-mrpack-' + Date.now());
     await fs.mkdir(extractDir, { recursive: true });
-    await new Promise((resolve, reject) => {
-      yauzl.open(source, { lazyEntries: true }, (error, zip) => {
-        if (error || !zip) return reject(error || new Error('Mod paketi açılamadı.'));
-        zip.readEntry();
-        zip.on('entry', entry => {
-          if (/\\/$/.test(entry.fileName)) { zip.readEntry(); return; }
-          let dest;
-          try { dest = safeJoin(extractDir, entry.fileName); } catch (e) { zip.close(); reject(e); return; }
-          zip.openReadStream(entry, (streamError, stream) => {
-            if (streamError) { zip.close(); reject(streamError); return; }
-            fs.mkdir(path.dirname(dest), { recursive: true }).then(() => {
-              const output = require('node:fs').createWriteStream(dest);
-              stream.pipe(output);
-              output.on('finish', () => zip.readEntry());
-              output.on('error', reject);
-            }).catch(reject);
-          });
-        });
-        zip.on('end', resolve); zip.on('error', reject);
-      });
-    });
     try {
-      const indexPath = path.join(extractDir, 'modrinth.index.json');
-      const manifest = JSON.parse(await fs.readFile(indexPath, 'utf8'));
-      if (manifest.game !== 'minecraft' || !Array.isArray(manifest.files)) throw new Error('Modrinth mod paketi manifesti geçersiz.');
+      await new Promise((resolve, reject) => {
+        yauzl.open(source, { lazyEntries: true }, (error, zip) => {
+          if (error || !zip) return reject(error || new Error('Mod paketi açılamadı.'));
+          zip.readEntry();
+          zip.on('entry', entry => {
+            if (/\\/$/.test(entry.fileName)) { zip.readEntry(); return; }
+            let dest;
+            try { dest = safeJoin(extractDir, entry.fileName); } catch (e) { zip.close(); reject(e); return; }
+            zip.openReadStream(entry, (streamError, stream) => {
+              if (streamError) { zip.close(); reject(streamError); return; }
+              fs.mkdir(path.dirname(dest), { recursive: true }).then(() => {
+                const output = require('node:fs').createWriteStream(dest);
+                stream.pipe(output);
+                output.on('finish', () => zip.readEntry());
+                output.on('error', reject);
+              }).catch(reject);
+            });
+          });
+          zip.on('end', resolve); zip.on('error', reject);
+        });
+      });
       await fs.mkdir(target, { recursive: true });
-      let installed = 0;
-      for (const file of manifest.files) {
-        if (!Array.isArray(file.downloads) || !file.downloads.length) continue;
-        const dest = safeJoin(target, file.path);
-        await fs.mkdir(path.dirname(dest), { recursive: true });
-        await download(file.downloads[0], dest, ['cdn.modrinth.com','edge.forgecdn.net','mediafilez.forgecdn.net']);
-        if (file.hashes?.sha1) {
-          const crypto = require('node:crypto');
-          const digest = crypto.createHash('sha1').update(await fs.readFile(dest)).digest('hex');
-          if (digest !== file.hashes.sha1) { await fs.unlink(dest); throw new Error('Mod paketi dosya doğrulaması başarısız: ' + file.path); }
+      let installed = 0, manifest, loader = 'Vanilla', gameVersion = '', name = 'Mod Paketi';
+      if (ext === '.mrpack') {
+        manifest = JSON.parse(await fs.readFile(path.join(extractDir, 'modrinth.index.json'), 'utf8'));
+        if (manifest.game !== 'minecraft' || !Array.isArray(manifest.files)) throw new Error('Modrinth mod paketi manifesti geçersiz.');
+        gameVersion = manifest.dependencies?.minecraft || '';
+        name = clean(manifest.name, 48) || name;
+        loader = Object.keys(manifest.dependencies || {}).find(k => ['fabric','forge','quilt','neoforge'].includes(k)) || 'Vanilla';
+        for (const file of manifest.files) {
+          if (!Array.isArray(file.downloads) || !file.downloads.length) continue;
+          const dest = safeJoin(target, file.path);
+          await fs.mkdir(path.dirname(dest), { recursive: true });
+          await download(file.downloads[0], dest, ['cdn.modrinth.com','edge.forgecdn.net','mediafilez.forgecdn.net']);
+          if (file.hashes?.sha1) {
+            const crypto = require('node:crypto');
+            const digest = crypto.createHash('sha1').update(await fs.readFile(dest)).digest('hex');
+            if (digest !== file.hashes.sha1) { await fs.unlink(dest); throw new Error('Mod paketi dosya doğrulaması başarısız: ' + file.path); }
+          }
+          installed++;
         }
-        installed++;
+        await copySafeTree(path.join(extractDir, 'overrides'), target);
+      } else {
+        manifest = JSON.parse(await fs.readFile(path.join(extractDir, 'manifest.json'), 'utf8'));
+        if (!Array.isArray(manifest.files) || !manifest.minecraft?.version) throw new Error('CurseForge manifest.json geçersiz.');
+        gameVersion = manifest.minecraft.version;
+        name = clean(manifest.name, 48) || name;
+        const loaderEntry = (manifest.minecraft.modLoaders || []).find(x => x.primary) || (manifest.minecraft.modLoaders || [])[0];
+        loader = loaderEntry?.id?.split('-')[0] || 'Vanilla';
+        for (const file of manifest.files) {
+          if (file.required === false) continue;
+          const endpoint = 'https://api.curseforge.com/v1/mods/' + encodeURIComponent(file.projectID) + '/files/' + encodeURIComponent(file.fileID);
+          const response = await fetch(endpoint, { headers: { 'x-api-key': apiKey, 'Accept': 'application/json' }, signal: AbortSignal.timeout(25000) });
+          if (!response.ok) throw new Error('CurseForge dosyası alınamadı: HTTP ' + response.status);
+          const details = await response.json();
+          const url = details.data?.downloadUrl;
+          if (!url) throw new Error('CurseForge bu mod dosyası için indirme adresi sağlamadı.');
+          const dest = safeJoin(target, file.fileName);
+          await fs.mkdir(path.dirname(dest), { recursive: true });
+          await download(url, dest, ['edge.forgecdn.net','mediafilez.forgecdn.net']);
+          installed++;
+        }
+        const overrides = clean(manifest.overrides, 100) || 'overrides';
+        await copySafeTree(path.join(extractDir, overrides), target);
       }
-      const overrides = path.join(extractDir, 'overrides');
-      await copySafeTree(overrides, target);
-      const profile = { name: clean(manifest.name, 48) || 'Mod Paketi', gameVersion: manifest.dependencies?.minecraft || '', loader: Object.keys(manifest.dependencies || {}).find(k => k.includes('fabric') || k.includes('forge') || k.includes('quilt') || k.includes('neoforge')) || 'Vanilla', installedFiles: installed };
-      return { success: true, profile, installedFiles: installed };
+      return { success: true, profile: { name, gameVersion, loader, installedFiles: installed }, installedFiles: installed };
     } finally { await fs.rm(extractDir, { recursive: true, force: true }).catch(() => {}); }
   });
 
