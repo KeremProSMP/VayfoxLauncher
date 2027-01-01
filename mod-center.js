@@ -36,7 +36,7 @@
       <div class="mod-center">
         <div class="mod-hero"><span class="eyebrow">VAYFOX MOD LAB · 1.2.0</span><h2>Minecraft deneyimini genişlet.</h2><p>Modları, shader paketlerini ve kaynak paketlerini Modrinth ile CurseForge üzerinden keşfet. İçerikleri seçtiğin Minecraft oyun klasörüne yükle.</p></div>
         <div class="mod-tabs" role="tablist" aria-label="İçerik türü">
-          <button class="mod-tab active" data-category="mods">▧ Modlar</button><button class="mod-tab" data-category="shaders">✧ Shader'lar</button><button class="mod-tab" data-category="resourcepacks">▦ Kaynak Paketleri</button>
+          <button class="mod-tab active" data-category="mods">▧ Modlar</button><button class="mod-tab" data-category="shaders">✧ Shader'lar</button><button class="mod-tab" data-category="resourcepacks">▦ Kaynak Paketleri</button><button class="mod-tab" data-category="installed">✓ Yüklü İçerikler</button>
         </div>
         <div class="panel">
           <div class="mod-toolbar"><input id="modQuery" placeholder="Mod, shader veya paket ara..." maxlength="100"><select id="modProvider"><option value="both">Modrinth + CurseForge</option><option value="modrinth">Yalnızca Modrinth</option><option value="curseforge">Yalnızca CurseForge</option></select><input id="modVersion" placeholder="Minecraft sürümü (örn. 1.21.4)" value="1.21.4"><select id="modLoader"><option value="">Tüm yükleyiciler</option><option>Forge</option><option>Fabric</option><option>NeoForge</option><option>Quilt</option></select></div>
@@ -60,9 +60,10 @@
 
     document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
       category = button.dataset.category;
+      if (category === 'installed') window.__vayfoxLastLocalCategory = window.__vayfoxLastLocalCategory || 'mods';
       document.querySelectorAll('[data-category]').forEach(el => el.classList.toggle('active', el === button));
-      $('modResultsTitle').textContent = category === 'mods' ? 'Mod sonuçları' : category === 'shaders' ? 'Shader sonuçları' : 'Kaynak paketi sonuçları';
-      search();
+      $('modResultsTitle').textContent = category === 'mods' ? 'Mod sonuçları' : category === 'shaders' ? 'Shader sonuçları' : category === 'resourcepacks' ? 'Kaynak paketi sonuçları' : 'Yüklü içerikler';
+      if (category === 'installed') loadInstalled(); else search();
     }));
     $('chooseModFolder').addEventListener('click', async () => {
       const result = await window.vayfox.chooseModFolder();
@@ -72,6 +73,54 @@
     $('searchMods').addEventListener('click', search);
     $('modQuery').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
     $('modProvider').addEventListener('change', () => { if (provider() === 'curseforge' && !key()) notify('CurseForge araması için API anahtarı gir.'); });
+
+
+    async function loadInstalled() {
+      results.innerHTML = '<div class="mod-message">Yüklü içerikler taranıyor…</div>';
+      $('modCount').textContent = 'Taranıyor';
+      if (!selectedFolder) {
+        results.innerHTML = '<div class="mod-message">Yüklü içerikleri görmek için önce Minecraft oyun klasörünü seç.</div>';
+        $('modCount').textContent = 'Klasör seçilmedi';
+        return;
+      }
+      const localCategory = window.__vayfoxLastLocalCategory || 'mods';
+      try {
+        const response = await window.vayfox.listLocalMods({ gameFolder: selectedFolder, category: localCategory });
+        if (!response?.success) throw new Error(response?.message || 'Klasör okunamadı.');
+        results.replaceChildren();
+        $('modCount').textContent = response.files.length + ' dosya';
+        if (!response.files.length) {
+          const empty = document.createElement('div'); empty.className = 'mod-message'; empty.textContent = 'Bu kategoride yüklü içerik bulunamadı.'; results.appendChild(empty); return;
+        }
+        response.files.forEach(file => {
+          const card = document.createElement('article'); card.className = 'mod-card';
+          const icon = document.createElement('div'); icon.className = 'mod-icon'; icon.style.display = 'grid'; icon.style.placeItems = 'center'; icon.style.color = '#8edcf5'; icon.textContent = '▧';
+          const body = document.createElement('div'); body.className = 'mod-card-body';
+          const title = document.createElement('h4'); title.textContent = file.name;
+          const desc = document.createElement('p'); desc.textContent = file.enabled ? 'Minecraft tarafından yüklenebilir.' : 'Devre dışı; Minecraft tarafından yüklenmez.';
+          const foot = document.createElement('div'); foot.className = 'mod-card-foot';
+          const state = document.createElement('span'); state.className = 'mod-source'; state.textContent = file.enabled ? 'ETKİN' : 'DEVRE DIŞI';
+          const controls = document.createElement('div'); controls.style.display = 'flex'; controls.style.gap = '6px';
+          const toggle = document.createElement('button'); toggle.className = 'mod-install'; toggle.textContent = file.enabled ? 'KAPAT' : 'ETKİNLEŞTİR';
+          toggle.addEventListener('click', async () => {
+            const result = await window.vayfox.manageLocalMod({ gameFolder: selectedFolder, category: localCategory, fileName: file.name, action: file.enabled ? 'disable' : 'enable' });
+            if (!result?.success) { notify(result?.message || 'İşlem yapılamadı.'); return; }
+            notify(result.message); loadInstalled();
+          });
+          const remove = document.createElement('button'); remove.className = 'mod-small-btn'; remove.textContent = 'KALDIR';
+          remove.addEventListener('click', async () => {
+            if (!confirm(file.name + ' dosyası kalıcı olarak kaldırılsın mı?')) return;
+            const result = await window.vayfox.manageLocalMod({ gameFolder: selectedFolder, category: localCategory, fileName: file.name, action: 'delete' });
+            if (!result?.success) { notify(result?.message || 'Dosya kaldırılamadı.'); return; }
+            notify(result.message); loadInstalled();
+          });
+          controls.append(toggle, remove); foot.append(state, controls); body.append(title, desc, foot); card.append(icon, body); results.appendChild(card);
+        });
+      } catch (error) {
+        results.innerHTML = ''; const box = document.createElement('div'); box.className = 'mod-message mod-error'; box.textContent = error.message; results.appendChild(box);
+        $('modCount').textContent = 'Hata';
+      }
+    }
 
     async function search() {
       results.innerHTML = '<div class="mod-message">İçerikler aranıyor…</div>';
