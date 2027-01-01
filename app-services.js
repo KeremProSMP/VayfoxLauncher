@@ -132,7 +132,7 @@ function registerAppServices({ ipcMain }) {
   ipcMain.handle('loader:install', async (_, raw = {}) => {
     const loader = ['Fabric','Quilt','Forge','NeoForge'].includes(raw.loader) ? raw.loader : '';
     const gameVersion = clean(raw.gameVersion, 20), gameDir = clean(raw.gameDir, 1000), javaPath = clean(raw.javaPath, 1000) || 'java';
-    if (!loader || !/^\\d+\\.\\d+(\\.\\d+)?$/.test(gameVersion) || !gameDir) throw new Error('Yükleyici, Minecraft sürümü ve oyun klasörünü kontrol et.');
+    if (!loader || !/^\d+\.\d+(\.\d+)?$/.test(gameVersion) || !gameDir) throw new Error('Yükleyici, Minecraft sürümü ve oyun klasörünü kontrol et.');
     const temp = path.join(app.getPath('temp'), 'vayfox-loader');
     await fs.mkdir(temp, { recursive: true });
     let jarUrl = '', args = [];
@@ -148,17 +148,17 @@ function registerAppServices({ ipcMain }) {
       args = ['install','client',gameVersion,'latest','--install-dir',gameDir];
     } else if (loader === 'Forge') {
       const xml = await fetchText('https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml');
-      const versions = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(m => m[1]).filter(v => v.startsWith(gameVersion + '-'));
+      const versions = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(m => m[1]).filter(v => v.startsWith(gameVersion + '-'));
       const version = versions[versions.length - 1];
       if (!version) throw new Error('Bu Minecraft sürümü için Forge sürümü bulunamadı.');
       jarUrl = 'https://maven.minecraftforge.net/net/minecraftforge/forge/' + version + '/forge-' + version + '-installer.jar';
       args = ['--installClient', gameDir];
     } else {
       const xml = await fetchText('https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml');
-      const match = gameVersion.match(/^(\\d+)\\.(\\d+)\\.(\\d+)$/);
+      const match = gameVersion.match(/^(\d+)\.(\d+)\.(\d+)$/);
       if (!match) throw new Error('Minecraft sürümü NeoForge ile eşleştirilemedi.');
       const prefix = match[2] + '.' + match[3] + '.';
-      const versions = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(m => m[1]).filter(v => v.startsWith(prefix));
+      const versions = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(m => m[1]).filter(v => v.startsWith(gameVersion + '-'));
       const version = versions[versions.length - 1];
       if (!version) throw new Error('Bu Minecraft sürümü için NeoForge bulunamadı.');
       jarUrl = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/' + version + '/neoforge-' + version + '-installer.jar';
@@ -192,7 +192,7 @@ function registerAppServices({ ipcMain }) {
           if (error || !zip) return reject(error || new Error('Mod paketi açılamadı.'));
           zip.readEntry();
           zip.on('entry', entry => {
-            if (/\\/$/.test(entry.fileName)) { zip.readEntry(); return; }
+            if (/\/$/.test(entry.fileName)) { zip.readEntry(); return; }
             let dest;
             try { dest = safeJoin(extractDir, entry.fileName); } catch (e) { zip.close(); reject(e); return; }
             zip.openReadStream(entry, (streamError, stream) => {
