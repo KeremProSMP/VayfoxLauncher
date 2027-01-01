@@ -58,43 +58,6 @@
         }
       ]
     },
-    "linux": {
-      "maintainer": "Vayfox <kerem.topalli126@gmail.com>",
-      "vendor": "Vayfox",
-      "desktopName": "com.vayfox.launcher",
-      "synopsis": "Vayfox Launcher",
-      "description": "Vayfox Launcher with Vayfox AI and Minecraft support",
-      "category": "Game",
-      "icon": "assets/vayfox.png",
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": ["x64"]
-        },
-        {
-          "target": "deb",
-          "arch": ["x64"]
-        }
-      ]
-    },
-    "appImage": {
-      "artifactName": "Vayfox-Launcher-${version}.${ext}"
-    },
-    "deb": {
-      "artifactName": "vayfox-launcher_${version}_${arch}.${ext}",
-      "depends": [
-        "libnss3",
-        "libatk1.0-0",
-        "libatk-bridge2.0-0",
-        "libcups2",
-        "libdrm2",
-        "libgbm1",
-        "libgtk-3-0",
-        "libx11-xcb1",
-        "libxss1",
-        "libxtst6"
-      ]
-    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
