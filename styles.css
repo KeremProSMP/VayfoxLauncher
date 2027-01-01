@@ -33,3 +33,5 @@ body.ocean-theme .topbar-title h1,body.purple-theme .topbar-title h1{color:var(-
 body.light-theme .managed-item{background:#fff}body.light-theme .profile-form input,body.light-theme .profile-form select,body.light-theme .loader-panel input,body.light-theme .loader-panel select,body.light-theme .server-form input,body.light-theme .server-form select{background:#f7f9fc;color:#172438;border-color:#cbd8e6}
 @media(max-width:900px){.profile-manager{grid-template-columns:1fr}.server-form{grid-template-columns:1fr 1fr}.server-form .primary-btn{grid-column:1/-1}}
 @media(max-width:600px){.profile-fields,.performance-grid,.server-form{grid-template-columns:1fr}.managed-item{align-items:flex-start;flex-direction:column}.managed-actions{justify-content:flex-start}.performance-actions{align-items:flex-start;flex-direction:column}.modpack-panel{align-items:flex-start;flex-direction:column}.modpack-panel .primary-btn{width:100%}}
+
+.ai-copy{display:block;margin-top:9px;padding:5px 9px;border:1px solid #385879;border-radius:6px;background:#ffffff08;color:#91c9f1;font-size:9px;cursor:pointer}.ai-copy:hover{background:#ffffff14;color:#fff}
