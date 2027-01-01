@@ -11,6 +11,7 @@ const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
 const { registerModCenter } = require('./mod-center-main');
+const { registerAppServices } = require('./app-services');
 
 const NEWS_URL =
   'https://raw.githubusercontent.com/KeremProSMP/VayfoxLauncher/main/news.json';
@@ -21,6 +22,7 @@ const VAYFOX_AI_URL =
 let mainWindow;
 
 registerModCenter({ ipcMain, dialog, getWindow: () => mainWindow });
+registerAppServices({ ipcMain });
 
 ipcMain.handle('open-external', async (_, url) => {
   try {

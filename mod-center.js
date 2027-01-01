@@ -34,7 +34,7 @@
     page.className = 'page';
     page.innerHTML = `
       <div class="mod-center">
-        <div class="mod-hero"><span class="eyebrow">VAYFOX MOD LAB · 1.2.0</span><h2>Minecraft deneyimini genişlet.</h2><p>Modları, shader paketlerini ve kaynak paketlerini Modrinth ile CurseForge üzerinden keşfet. İçerikleri seçtiğin Minecraft oyun klasörüne yükle.</p></div>
+        <div class="mod-hero"><span class="eyebrow">VAYFOX MOD LAB · 1.3.0</span><h2>Minecraft deneyimini genişlet.</h2><p>Modları, shader paketlerini ve kaynak paketlerini Modrinth ile CurseForge üzerinden keşfet. İçerikleri seçtiğin Minecraft oyun klasörüne yükle.</p></div>
         <div class="mod-tabs" role="tablist" aria-label="İçerik türü">
           <button class="mod-tab active" data-category="mods">▧ Modlar</button><button class="mod-tab" data-category="shaders">✧ Shader'lar</button><button class="mod-tab" data-category="resourcepacks">▦ Kaynak Paketleri</button><button class="mod-tab" data-category="installed">✓ Yüklü İçerikler</button>
         </div>
@@ -44,9 +44,9 @@
           <div class="mod-api-key" style="margin-top:10px"><label>CurseForge API anahtarı <input id="curseforgeKey" type="password" autocomplete="off" placeholder="İsteğe bağlı · oturum boyunca kullanılır"></label><label>Minecraft oyun klasörü <div class="mod-folder"><input id="modFolder" readonly placeholder="Henüz seçilmedi"><button class="mod-small-btn" id="chooseModFolder">Klasör seç</button></div></label></div>
           <div class="mod-actions" style="margin-top:12px"><button class="primary-btn" id="searchMods">İÇERİKLERİ ARA <span>⌕</span></button><span class="mod-hint">CurseForge için kendi API anahtarın gerekir. Anahtar kaydedilmez; yalnızca arama ve indirme isteğinde kullanılır.</span></div>
         </div>
-        <div class="mod-results-head"><h3 id="modResultsTitle">Öne çıkan modlar</h3><span class="mod-count" id="modCount">Arama yaparak başla</span></div>
+        <div class="panel modpack-panel"><div><span class="eyebrow">ONE-CLICK INSTALL</span><h3>Mod paketi yükle</h3><p>.mrpack uzantılı Modrinth .mrpack veya CurseForge .zip paketini tek seferde kur. CurseForge için API anahtarı gir.</p></div><button class="primary-btn" id="chooseModpack">MOD PAKETİ SEÇ</button><span id="modpackStatus" class="mod-hint">Paket kurulumu seçtiğin oyun klasörüne yapılır.</span></div><div class="mod-results-head"><h3 id="modResultsTitle">Öne çıkan modlar</h3><span class="mod-count" id="modCount">Arama yaparak başla</span></div>
         <div id="modResults" class="mod-results"><div class="mod-message">Bir kategori seç, Minecraft sürümünü kontrol et ve içerik aramaya başla. Yüklemeden önce modun açıklamasını ve uyumluluğunu incele.</div></div>
-        <p class="mod-hint">Güvenlik: Yalnızca güvendiğin geliştiricilerin içeriklerini yükle. Modlar Minecraft içinde kod çalıştırabilir. Vayfox, üçüncü taraf içeriklerin güvenliğini garanti etmez.</p>
+        <p class="mod-hint">Shader paketleri için Iris veya Oculus gibi uyumlu bir shader yükleyicisi gerekir. Güvenlik: Yalnızca güvendiğin geliştiricilerin içeriklerini yükle. Modlar Minecraft içinde kod çalıştırabilir. Vayfox, üçüncü taraf içeriklerin güvenliğini garanti etmez.</p>
       </div>`;
     document.querySelector('.main-area').insertBefore(page, document.querySelector('footer'));
     const style = document.createElement('style'); style.textContent = styleText; document.head.appendChild(style);
@@ -74,6 +74,22 @@
       else if (!result?.canceled) notify(result?.message || 'Klasör seçilemedi.');
     });
     $('installedCategory').addEventListener('change', () => { window.__vayfoxLastLocalCategory = $('installedCategory').value; loadInstalled(); });
+    $('chooseModpack').addEventListener('click', async () => {
+      try {
+        if (!selectedFolder) { notify('Önce Minecraft oyun klasörünü seç.'); return; }
+        const chosen = await window.vayfox.chooseModpack();
+        if (chosen?.canceled || !chosen?.success) return;
+        $('modpackStatus').textContent = 'Mod paketi kuruluyor…';
+        $('chooseModpack').disabled = true;
+        const result = await window.vayfox.installModpack({ file: chosen.file, targetDir: selectedFolder, curseforgeKey: key() });
+        if (!result?.success) throw new Error(result?.message || 'Kurulum başarısız.');
+        $('modpackStatus').textContent = result.profile.name + ' kuruldu · ' + result.installedFiles + ' dosya';
+        const loaderName = ({fabric:'Fabric',forge:'Forge',quilt:'Quilt',neoforge:'NeoForge',Vanilla:'Vanilla'})[String(result.profile.loader).toLowerCase()] || 'Vanilla';
+        try { await window.vayfox.saveProfile({ name: result.profile.name, gameVersion: result.profile.gameVersion || $('modVersion').value, loader: loaderName, gameDir: selectedFolder, ramMb: 4096 }); } catch (profileError) { notify('Paket kuruldu ancak profil kaydedilemedi: ' + profileError.message); }
+        notify('Mod paketi kuruldu ve oyun profili oluşturuldu.');
+      } catch (error) { $('modpackStatus').textContent = error.message; notify('Mod paketi kurulamadı: ' + error.message); }
+      finally { $('chooseModpack').disabled = false; }
+    });
     $('searchMods').addEventListener('click', search);
     $('modQuery').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
     $('modProvider').addEventListener('change', () => { if (provider() === 'curseforge' && !key()) notify('CurseForge araması için API anahtarı gir.'); });

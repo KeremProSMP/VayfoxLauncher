@@ -88,7 +88,7 @@ function registerModCenter({ ipcMain, dialog, getWindow }) {
             query, limit: '24', index: 'relevance', facets: JSON.stringify(facets)
           });
           const data = await fetchJson(MODRINTH_API + '/search?' + params.toString(), {
-            headers: { 'User-Agent': 'VayfoxLauncher/1.2.0 (mod-center)' }
+            headers: { 'User-Agent': 'VayfoxLauncher/1.3.0 (mod-center)' }
           });
           results.push(...(data.hits || []).map(item => normalizeModrinth(item, category)));
         } catch (error) { errors.push('Modrinth: ' + error.message); }
@@ -138,7 +138,7 @@ function registerModCenter({ ipcMain, dialog, getWindow }) {
         if (loader && category === 'mods') params.set('loaders', JSON.stringify([LOADERS[loader].modrinth]));
         const suffix = params.toString() ? '?' + params.toString() : '';
         const versions = await fetchJson(MODRINTH_API + '/project/' + encodeURIComponent(projectId) + '/version' + suffix, {
-          headers: { 'User-Agent': 'VayfoxLauncher/1.2.0 (mod-center)' }
+          headers: { 'User-Agent': 'VayfoxLauncher/1.3.0 (mod-center)' }
         });
         const version = versions.find(v => v.files?.some(f => f.primary)) || versions.find(v => v.files?.length);
         const file = version?.files?.find(f => f.primary) || version?.files?.[0];

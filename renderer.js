@@ -17,7 +17,7 @@ function page(name){
   const selected=document.getElementById(name);
   if(selected)selected.classList.add('visible');
   document.querySelectorAll('nav [data-page]').forEach(button=>button.classList.toggle('active',button.dataset.page===name));
-  const headings={home:'Ana Sayfa',servers:'Sunucular',mods:'Mod Merkezi',news:'Duyurular',ai:'Vayfox AI',settings:'Ayarlar',about:'Hakkında'};
+  const headings={home:'Ana Sayfa',servers:'Sunucular',profiles:'Profil Merkezi',performance:'Performans Merkezi',mods:'Mod Merkezi',news:'Duyurular',ai:'Vayfox AI 2.0',settings:'Ayarlar',about:'Hakkında'};
   $('#heading').textContent=headings[name]||'Vayfox Launcher';
 }
 window.page=page;
@@ -78,16 +78,28 @@ function setupAvatar(){
   });
 }
 
-function setupTheme(){
-  const select=$('#themeSelect');
-  const saved=localStorage.getItem(STORAGE.theme)||'dark';
-  select.value=saved;
-  document.body.classList.toggle('light-theme',saved==='light');
-  select.addEventListener('change',()=>{
-    localStorage.setItem(STORAGE.theme,select.value);
-    document.body.classList.toggle('light-theme',select.value==='light');
-    notify('Tema tercihin kaydedildi.');
-  });
+async function setupTheme(){
+  const select=$('#themeSelect'),accent=$('#accentSelect');
+  const apply=(theme,color)=>{
+    document.body.classList.remove('light-theme','ocean-theme','purple-theme');
+    if(theme==='light')document.body.classList.add('light-theme');
+    if(theme==='ocean')document.body.classList.add('ocean-theme');
+    if(theme==='purple')document.body.classList.add('purple-theme');
+    document.body.dataset.accent=color||'blue';
+    if(select)select.value=theme;
+    if(accent)accent.value=color||'blue';
+  };
+  let saved={theme:localStorage.getItem(STORAGE.theme)||'dark',accent:localStorage.getItem('vayfox-accent')||'blue'};
+  try{saved=await api.loadAppearance()||saved;}catch{}
+  apply(saved.theme,saved.accent);
+  async function save(){
+    const data={theme:select.value,accent:accent.value};
+    localStorage.setItem(STORAGE.theme,data.theme);localStorage.setItem('vayfox-accent',data.accent);
+    apply(data.theme,data.accent);
+    try{await api.saveAppearance(data);}catch{}
+    notify('Görünüm tercihin kaydedildi.');
+  }
+  select?.addEventListener('change',save);accent?.addEventListener('change',save);
 }
 
 async function launch(edition){
@@ -137,10 +149,13 @@ function setupVayfoxAI(){
     status.classList.remove('offline');
     const loading=addMessage('Vayfox AI düşünüyor... ✦','assistant');
     try{
-      const result=await api.askAI(question);
+      let aiQuestion=question;
+      if(question.length<3000){try{const profileState=await api.listProfiles();const active=(profileState.items||[]).find(p=>p.id===profileState.activeId);if(active)aiQuestion='[Vayfox Launcher bağlamı: etkin profil '+active.name+'; Minecraft '+active.gameVersion+'; yükleyici '+active.loader+'. Kullanıcı Minecraft ve launcher konusunda yardım istiyor olabilir.]\n\n'+question;}catch{}}
+      const result=await api.askAI(aiQuestion);
       if(result?.success===true&&result.answer){
         loading.textContent=result.answer;
         loading.title='Model: '+(result.model||'Vayfox AI');
+        const copy=document.createElement('button');copy.className='ai-copy';copy.textContent='Yanıtı kopyala';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(result.answer);notify('AI yanıtı kopyalandı.');}catch{notify('Kopyalama kullanılamıyor.');}});loading.appendChild(copy);
         status.innerHTML='<i></i> ÇEVRİMİÇİ';
       }else{
         loading.textContent=result?.answer||'Vayfox AI cevap veremedi.';
@@ -193,11 +208,100 @@ function setupUpdates(){
   });
 }
 
+
+async function setupProfiles(){
+  const list=$('#profileList'); if(!list)return;
+  let state={items:[],activeId:'default'};
+  const refresh=async()=>{
+    state=await api.listProfiles();list.replaceChildren();
+    $('#profileCount').textContent=(state.items||[]).length+' profil';
+    (state.items||[]).forEach(profile=>{
+      const card=document.createElement('article');card.className='managed-item';
+      const info=document.createElement('div');info.className='managed-info';
+      const title=document.createElement('strong');title.textContent=profile.name;
+      const meta=document.createElement('span');meta.textContent=profile.gameVersion+' · '+profile.loader+' · '+profile.ramMb+' MB RAM';
+      info.append(title,meta);
+      const actions=document.createElement('div');actions.className='managed-actions';
+      const edit=document.createElement('button');edit.className='secondary-btn';edit.textContent='DÜZENLE';
+      edit.addEventListener('click',()=>{$('#profileId').value=profile.id;$('#profileNameInput').value=profile.name;$('#profileVersion').value=profile.gameVersion;$('#profileLoader').value=profile.loader;$('#profileRam').value=profile.ramMb;$('#profileDir').value=profile.gameDir;});
+      const activate=document.createElement('button');activate.className='primary-btn';activate.textContent=state.activeId===profile.id?'SEÇİLİ':'ETKİNLEŞTİR';activate.disabled=state.activeId===profile.id;
+      activate.addEventListener('click',async()=>{await api.activateProfile(profile.id);await refresh();notify(profile.name+' etkin profil oldu.');});
+      actions.append(edit,activate);
+      if(profile.id!=='default'){const del=document.createElement('button');del.className='danger-btn';del.textContent='SİL';del.addEventListener('click',async()=>{if(confirm(profile.name+' profili silinsin mi?')){await api.deleteProfile(profile.id);await refresh();}});actions.append(del);}
+      card.append(info,actions);list.append(card);
+    });
+  };
+  $('#chooseProfileDir').addEventListener('click',async()=>{const r=await api.chooseProfileFolder();if(r?.success)$('#profileDir').value=r.folder;});
+  $('#newProfile').addEventListener('click',()=>{['profileId','profileNameInput'].forEach(id=>$('#'+id).value='');$('#profileVersion').value='1.21.4';$('#profileLoader').value='Vanilla';$('#profileRam').value='4096';$('#profileDir').value='';});
+  $('#saveProfile').addEventListener('click',async()=>{
+    try{const r=await api.saveProfile({id:$('#profileId').value,name:$('#profileNameInput').value,gameVersion:$('#profileVersion').value,loader:$('#profileLoader').value,ramMb:$('#profileRam').value,gameDir:$('#profileDir').value});state=r.state;await refresh();notify('Profil kaydedildi.');}
+    catch(e){notify('Profil kaydedilemedi: '+e.message);}
+  });
+  $('#installLoader').addEventListener('click',async()=>{
+    const active=(state.items||[]).find(p=>p.id===state.activeId);
+    if(!active){notify('Önce bir profil oluştur ve etkinleştir.');return;}
+    if(!confirm($('#loaderChoice').value+' yükleyicisi '+$('#loaderVersion').value+' sürümü için '+active.gameDir+' klasörüne kurulacak. Devam edilsin mi?'))return;
+    const button=$('#installLoader');button.disabled=true;button.textContent='KURULUYOR…';
+    try{const r=await api.installLoader({loader:$('#loaderChoice').value,gameVersion:$('#loaderVersion').value,gameDir:active.gameDir});notify(r.message||'Yükleyici kuruldu.');}
+    catch(e){notify('Yükleyici hatası: '+e.message);}
+    finally{button.disabled=false;button.textContent='YÜKLEYİCİYİ KUR';}
+  });
+  await refresh();
+}
+
+async function setupServers(){
+  const list=$('#serverList');if(!list)return;
+  const refresh=async()=>{
+    const servers=await api.listServers();list.replaceChildren();
+    servers.forEach(server=>{
+      const row=document.createElement('article');row.className='managed-item';
+      const info=document.createElement('div');info.className='managed-info';
+      const name=document.createElement('strong');name.textContent=server.name;
+      const address=document.createElement('span');address.textContent=server.host+':'+server.port+' · '+server.edition;
+      const status=document.createElement('small');status.className='server-check';status.textContent='Durum kontrol edilmedi';
+      info.append(name,address,status);
+      const actions=document.createElement('div');actions.className='managed-actions';
+      const ping=document.createElement('button');ping.className='secondary-btn';ping.textContent='DURUMU KONTROL ET';
+      ping.addEventListener('click',async()=>{ping.disabled=true;const r=await api.pingServer(server);status.textContent=r.online?'Çevrimiçi · '+r.latency+' ms':'Çevrimdışı / yanıt yok';status.classList.toggle('online',r.online);ping.disabled=false;});
+      const join=document.createElement('button');join.className='primary-btn';join.textContent='BAĞLAN';
+      join.textContent=server.edition.includes('Bedrock')?'BEDROCK İLE AÇ':'ADRESİ KOPYALA';
+      join.addEventListener('click',async()=>{if(server.edition.includes('Bedrock')){await api.launchMinecraft('bedrock');}else{try{await navigator.clipboard.writeText(server.host+':'+server.port);notify('Java sunucu adresi kopyalandı. Minecraft Çok Oyunculu bölümüne yapıştır.');}catch{notify(server.host+':'+server.port);}}});
+      const del=document.createElement('button');del.className='danger-btn';del.textContent='SİL';del.addEventListener('click',async()=>{if(confirm(server.name+' sunucusu listeden silinsin mi?')){await api.deleteServer(server.id);refresh();}});
+      actions.append(ping,join,del);row.append(info,actions);list.append(row);
+    });
+  };
+  $('#addServerToggle').addEventListener('click',()=>{$('#serverForm').hidden=!$('#serverForm').hidden;});
+  $('#saveServer').addEventListener('click',async()=>{try{await api.saveServer({name:$('#serverName').value,host:$('#serverHost').value,port:$('#serverPort').value,edition:$('#serverEdition').value});$('#serverForm').hidden=true;$('#serverName').value='';$('#serverHost').value='';await refresh();notify('Sunucu kaydedildi.');}catch(e){notify(e.message);}});
+  await refresh();
+}
+
+async function setupPerformance(){
+  const update=async()=>{
+    try{
+      const s=await api.getPerformanceStats();
+      const used=s.ramUsed/1024/1024/1024,total=s.ramTotal/1024/1024/1024;
+      $('#ramUsage').textContent=used.toFixed(1)+' / '+total.toFixed(1)+' GB';
+      $('#ramMeter').style.width=Math.min(100,used/total*100)+'%';
+      $('#ramDetail').textContent='Boş: '+(s.ramFree/1024/1024/1024).toFixed(1)+' GB · '+Math.round(used/total*100)+'% kullanım';
+      $('#cpuName').textContent=s.cpu;$('#cpuDetail').textContent=s.cores+' mantıksal işlemci · '+s.arch;
+      $('#appMemory').textContent=(s.processRam/1024/1024).toFixed(0)+' MB';
+      const hours=Math.floor(s.uptime/3600),minutes=Math.floor((s.uptime%3600)/60);
+      $('#systemUptime').textContent=hours+' sa '+minutes+' dk';
+    }catch(e){notify('Performans bilgisi alınamadı: '+e.message);}
+  };
+  $('#refreshPerformance')?.addEventListener('click',update);
+  await update();
+  setInterval(()=>{if(document.getElementById('performance')?.classList.contains('visible'))update();},6000);
+}
+
 document.addEventListener('DOMContentLoaded',()=>{
   setupNavigation();
   setupPlayerName();
   setupAvatar();
   setupTheme();
+  setupProfiles();
+  setupServers();
+  setupPerformance();
   setupVayfoxAI();
   setupUpdates();
   loadNews();
