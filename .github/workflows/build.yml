@@ -36,9 +36,12 @@ jobs:
         run: |
           $version = node -p "require('./package.json').version"
           $tag = "v$version"
-          if (-not (git tag --list $tag)) {
+          $remoteTag = git ls-remote --tags origin "refs/tags/$tag"
+          if (-not $remoteTag) {
             git tag $tag
             git push origin $tag
+          } else {
+            Write-Host "Remote tag $tag already exists; continuing."
           }
 
       - name: Windows kurulum dosyasını oluştur ve GitHub Release'e yükle
