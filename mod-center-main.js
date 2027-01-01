@@ -192,6 +192,54 @@ function registerModCenter({ ipcMain, dialog, getWindow }) {
       return { success: false, message: error.message || String(error) };
     }
   });
+  ipcMain.handle('mods:list-local', async (_, raw = {}) => {
+    try {
+      const category = ['mods', 'resourcepacks', 'shaders'].includes(raw.category) ? raw.category : 'mods';
+      const gameFolder = cleanText(raw.gameFolder, 1000);
+      if (!gameFolder) throw new Error('Minecraft oyun klasörünü seçmelisin.');
+      const subfolder = category === 'mods' ? 'mods' : category === 'shaders' ? 'shaderpacks' : 'resourcepacks';
+      const dir = path.resolve(path.resolve(gameFolder), subfolder);
+      await fs.mkdir(dir, { recursive: true });
+      const entries = await fs.readdir(dir, { withFileTypes: true });
+      const allowed = category === 'mods' ? /\\.jar(?:\\.disabled)?$/i : /\\.(?:zip|jar)(?:\\.disabled)?$/i;
+      return { success: true, files: entries.filter(e => e.isFile() && allowed.test(e.name)).map(e => ({
+        name: e.name,
+        enabled: !e.name.toLowerCase().endsWith('.disabled'),
+        size: 0
+      })) };
+    } catch (error) { return { success: false, message: error.message, files: [] }; }
+  });
+
+  ipcMain.handle('mods:manage-local', async (_, raw = {}) => {
+    try {
+      const category = ['mods', 'resourcepacks', 'shaders'].includes(raw.category) ? raw.category : 'mods';
+      const gameFolder = cleanText(raw.gameFolder, 1000);
+      const fileName = cleanText(raw.fileName, 220);
+      const action = ['enable', 'disable', 'delete'].includes(raw.action) ? raw.action : '';
+      if (!gameFolder || !fileName || !action || path.basename(fileName) !== fileName) throw new Error('Geçersiz dosya işlemi.');
+      const subfolder = category === 'mods' ? 'mods' : category === 'shaders' ? 'shaderpacks' : 'resourcepacks';
+      const dir = path.resolve(path.resolve(gameFolder), subfolder);
+      const target = path.resolve(dir, fileName);
+      if (!target.startsWith(dir + path.sep)) throw new Error('Geçersiz dosya yolu.');
+      const stat = await fs.lstat(target);
+      if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('Yalnızca normal dosyalar yönetilebilir.');
+      if (action === 'delete') {
+        await fs.unlink(target);
+        return { success: true, message: 'Dosya kaldırıldı.' };
+      }
+      if (action === 'disable' && !fileName.toLowerCase().endsWith('.disabled')) {
+        await fs.rename(target, target + '.disabled');
+      } else if (action === 'enable' && fileName.toLowerCase().endsWith('.disabled')) {
+        const enabledPath = target.slice(0, -'.disabled'.length);
+        try { await fs.access(enabledPath); throw new Error('Aynı isimde etkin bir dosya zaten var.'); } catch (error) {
+          if (error.message.includes('etkin bir dosya')) throw error;
+        }
+        await fs.rename(target, enabledPath);
+      }
+      return { success: true, message: action === 'disable' ? 'İçerik devre dışı bırakıldı.' : 'İçerik etkinleştirildi.' };
+    } catch (error) { return { success: false, message: error.message || String(error) }; }
+  });
+
 }
 
 module.exports = { registerModCenter };
