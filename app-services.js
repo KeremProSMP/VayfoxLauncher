@@ -158,7 +158,7 @@ function registerAppServices({ ipcMain }) {
       const match = gameVersion.match(/^(\d+)\.(\d+)\.(\d+)$/);
       if (!match) throw new Error('Minecraft sürümü NeoForge ile eşleştirilemedi.');
       const prefix = match[2] + '.' + match[3] + '.';
-      const versions = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(m => m[1]).filter(v => v.startsWith(gameVersion + '-'));
+      const versions = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(m => m[1]).filter(v => v.startsWith(prefix));
       const version = versions[versions.length - 1];
       if (!version) throw new Error('Bu Minecraft sürümü için NeoForge bulunamadı.');
       jarUrl = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/' + version + '/neoforge-' + version + '-installer.jar';
