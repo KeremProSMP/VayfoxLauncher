@@ -1,6 +1,6 @@
 {
   "name": "vayfox-launcher",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Vayfox Launcher - Minecraft Launcher and Vayfox AI",
   "author": {
     "name": "Vayfox",
@@ -44,6 +44,8 @@
       "index.html",
       "styles.css",
       "renderer.js",
+      "mod-center.js",
+      "mod-center-main.js",
       "ai.js",
       "ai-knowledge.json",
       "assets/**/*"
