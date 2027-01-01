@@ -150,7 +150,7 @@ function setupVayfoxAI(){
     const loading=addMessage('Vayfox AI düşünüyor... ✦','assistant');
     try{
       let aiQuestion=question;
-      if(question.length<3000){try{const profileState=await api.listProfiles();const active=(profileState.items||[]).find(p=>p.id===profileState.activeId);if(active)aiQuestion='[Vayfox Launcher bağlamı: etkin profil '+active.name+'; Minecraft '+active.gameVersion+'; yükleyici '+active.loader+'. Kullanıcı Minecraft ve launcher konusunda yardım istiyor olabilir.]\\n\\n'+question;}catch{}}
+      if(question.length<3000){try{const profileState=await api.listProfiles();const active=(profileState.items||[]).find(p=>p.id===profileState.activeId);if(active)aiQuestion='[Vayfox Launcher bağlamı: etkin profil '+active.name+'; Minecraft '+active.gameVersion+'; yükleyici '+active.loader+'. Kullanıcı Minecraft ve launcher konusunda yardım istiyor olabilir.]\n\n'+question;}catch{}}
       const result=await api.askAI(aiQuestion);
       if(result?.success===true&&result.answer){
         loading.textContent=result.answer;
