@@ -38,6 +38,7 @@
         <div class="mod-tabs" role="tablist" aria-label="İçerik türü">
           <button class="mod-tab active" data-category="mods">▧ Modlar</button><button class="mod-tab" data-category="shaders">✧ Shader'lar</button><button class="mod-tab" data-category="resourcepacks">▦ Kaynak Paketleri</button><button class="mod-tab" data-category="installed">✓ Yüklü İçerikler</button>
         </div>
+        <div id="installedCategoryWrap" style="display:none;max-width:320px"><select id="installedCategory"><option value="mods">Yüklü modlar</option><option value="shaders">Yüklü shader paketleri</option><option value="resourcepacks">Yüklü kaynak paketleri</option></select></div>
         <div class="panel">
           <div class="mod-toolbar"><input id="modQuery" placeholder="Mod, shader veya paket ara..." maxlength="100"><select id="modProvider"><option value="both">Modrinth + CurseForge</option><option value="modrinth">Yalnızca Modrinth</option><option value="curseforge">Yalnızca CurseForge</option></select><input id="modVersion" placeholder="Minecraft sürümü (örn. 1.21.4)" value="1.21.4"><select id="modLoader"><option value="">Tüm yükleyiciler</option><option>Forge</option><option>Fabric</option><option>NeoForge</option><option>Quilt</option></select></div>
           <div class="mod-api-key" style="margin-top:10px"><label>CurseForge API anahtarı <input id="curseforgeKey" type="password" autocomplete="off" placeholder="İsteğe bağlı · oturum boyunca kullanılır"></label><label>Minecraft oyun klasörü <div class="mod-folder"><input id="modFolder" readonly placeholder="Henüz seçilmedi"><button class="mod-small-btn" id="chooseModFolder">Klasör seç</button></div></label></div>
@@ -60,16 +61,19 @@
 
     document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
       category = button.dataset.category;
-      if (category === 'installed') window.__vayfoxLastLocalCategory = window.__vayfoxLastLocalCategory || 'mods';
+      if (category !== 'installed') window.__vayfoxLastLocalCategory = category;
+      else window.__vayfoxLastLocalCategory = window.__vayfoxLastLocalCategory || 'mods';
+      $('installedCategoryWrap').style.display = category === 'installed' ? 'block' : 'none';
       document.querySelectorAll('[data-category]').forEach(el => el.classList.toggle('active', el === button));
       $('modResultsTitle').textContent = category === 'mods' ? 'Mod sonuçları' : category === 'shaders' ? 'Shader sonuçları' : category === 'resourcepacks' ? 'Kaynak paketi sonuçları' : 'Yüklü içerikler';
       if (category === 'installed') loadInstalled(); else search();
     }));
     $('chooseModFolder').addEventListener('click', async () => {
       const result = await window.vayfox.chooseModFolder();
-      if (result?.success) { selectedFolder = result.folder; $('modFolder').value = selectedFolder; notify('Minecraft klasörü seçildi.'); }
+      if (result?.success) { selectedFolder = result.folder; $('modFolder').value = selectedFolder; notify('Minecraft klasörü seçildi.'); if (category === 'installed') loadInstalled(); }
       else if (!result?.canceled) notify(result?.message || 'Klasör seçilemedi.');
     });
+    $('installedCategory').addEventListener('change', () => { window.__vayfoxLastLocalCategory = $('installedCategory').value; loadInstalled(); });
     $('searchMods').addEventListener('click', search);
     $('modQuery').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
     $('modProvider').addEventListener('change', () => { if (provider() === 'curseforge' && !key()) notify('CurseForge araması için API anahtarı gir.'); });
@@ -84,6 +88,7 @@
         return;
       }
       const localCategory = window.__vayfoxLastLocalCategory || 'mods';
+      $('installedCategory').value = localCategory;
       try {
         const response = await window.vayfox.listLocalMods({ gameFolder: selectedFolder, category: localCategory });
         if (!response?.success) throw new Error(response?.message || 'Klasör okunamadı.');
