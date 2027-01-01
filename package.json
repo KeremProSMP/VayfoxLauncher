@@ -1,7 +1,7 @@
 {
   "name": "vayfox-launcher",
-  "version": "1.2.0",
-  "description": "Vayfox Launcher - Minecraft Launcher and Vayfox AI",
+  "version": "1.3.0",
+  "description": "Vayfox Launcher - Minecraft Mod Center, Profiles, Servers and Vayfox AI",
   "author": {
     "name": "Vayfox",
     "email": "kerem.topalli126@gmail.com"
@@ -14,7 +14,8 @@
     "dist:linux": "electron-builder --linux AppImage deb"
   },
   "dependencies": {
-    "electron-updater": "^6.6.2"
+    "electron-updater": "^6.6.2",
+    "yauzl": "^3.2.0"
   },
   "devDependencies": {
     "electron": "^39.0.0",
@@ -48,14 +49,17 @@
       "mod-center-main.js",
       "ai.js",
       "ai-knowledge.json",
-      "assets/**/*"
+      "assets/**/*",
+      "app-services.js"
     ],
     "win": {
       "icon": "assets/vayfox.ico",
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
