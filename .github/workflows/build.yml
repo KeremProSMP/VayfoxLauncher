@@ -47,6 +47,15 @@ jobs:
       - name: Windows kurulum dosyasını oluştur ve GitHub Release'e yükle
         run: npx electron-builder --win nsis --publish always
 
+      - name: Kurulum dosyası ve güncelleme manifestini Release'e yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.4.0
+          files: |
+            dist/*.exe
+            dist/latest.yml
+          overwrite_files: true
+
       - name: Windows dosyalarını sakla
         uses: actions/upload-artifact@v4
         with:
