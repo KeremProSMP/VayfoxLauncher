@@ -50,7 +50,9 @@
       "ai.js",
       "ai-knowledge.json",
       "assets/**/*",
-      "app-services.js"
+      "app-services.js",
+      "features-v140.js",
+      "styles-v140.css"
     ],
     "win": {
       "icon": "assets/vayfox.ico",
